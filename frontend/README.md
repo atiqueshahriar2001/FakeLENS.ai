@@ -52,21 +52,19 @@ Restart `npm run dev` after editing `.env` — Vite only reads it at startup.
 
 ## 4. Deploy to Vercel
 
-Import the repository in Vercel and set **Root Directory** to `frontend`.
-Vercel uses the included `vercel.json` to build with `npm run build`, publish
-`dist/`, and send client-side routes back to the React app.
+Import the repository into Vercel and set **Root Directory** to `frontend`.
+Vercel uses `vercel.json` for the Vite build and React Router fallback.
 
-In the Vercel project's **Settings → Environment Variables**, configure:
+Add this environment variable in the Vercel project settings:
 
-- `VITE_API_BASE_URL` to the publicly reachable Django API root, including `/api`
-  (for example, `https://api.example.com/api`). The local `127.0.0.1` default
-  cannot be used by deployed visitors.
-- `VITE_USE_MOCK` as `true` for the standalone demo, or `false` to use the API.
+- `VITE_API_BASE_URL` = the deployed backend API root, including `/api`, such
+  as `https://your-api.onrender.com/api`.
+- `VITE_USE_MOCK` = `false` to use the backend.
 
-Redeploy after changing these values; Vite embeds them into the frontend build.
-
-For a DigitalOcean App Platform spec, see [DEPLOY_DIGITALOCEAN.md](./DEPLOY_DIGITALOCEAN.md)
-and `do-app.yaml`.
+Redeploy after changing either value; Vite embeds them during the build. Add
+the deployed Vercel site URL to the backend's `CORS_ALLOWED_ORIGINS` setting.
+See [the Render backend deployment guide](../backend/RENDER_DEPLOY.md) for that
+setup.
 
 ## 5. Folder structure
 
@@ -74,6 +72,7 @@ and `do-app.yaml`.
 frontend/
 ├── index.html
 ├── package.json
+├── vercel.json              # Vite output + SPA route fallback
 ├── vite.config.js            # dev server + /api proxy to Django on :8000
 ├── tailwind.config.js        # brand palette, fonts, animations
 ├── postcss.config.js
