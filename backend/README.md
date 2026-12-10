@@ -27,8 +27,8 @@ python manage.py runserver
 
 The API is then at **http://127.0.0.1:8000/api/**, and the admin at `/admin/`.
 
-For the DigitalOcean Droplet Docker deployment configuration, see
-[`DEPLOY_DIGITALOCEAN.md`](./DEPLOY_DIGITALOCEAN.md).
+For the Render Docker deployment configuration, see
+[`RENDER_DEPLOY.md`](./RENDER_DEPLOY.md).
 
 `torch` is the heavy install. The CPU wheel in `requirements.txt` works
 everywhere; for GPU inference install the CUDA build first:
