@@ -1,3 +1,4 @@
+
 {
   "services": {
     "frontend": {
@@ -11,7 +12,8 @@
       ]
     },
     "backend": {
-      "root": "backend/"
+      "root": "backend/",
+      "entrypoint": "api/index.py"
     }
   },
   "rewrites": [
