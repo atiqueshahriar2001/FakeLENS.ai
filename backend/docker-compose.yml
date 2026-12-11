@@ -1,0 +1,45 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    container_name: fakelens-backend
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql://fakelens:fakelens_dev_password@db:5432/fakelens?sslmode=prefer
+      DB_HOST: db
+      DB_PORT: 5432
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,0.0.0.0
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - fakelens_media:/app/media
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: fakelens-db
+    environment:
+      POSTGRES_DB: fakelens
+      POSTGRES_USER: fakelens
+      POSTGRES_PASSWORD: fakelens_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - fakelens_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fakelens -d fakelens"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  fakelens_media:
+  fakelens_postgres_data:
