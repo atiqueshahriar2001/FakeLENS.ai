@@ -62,14 +62,14 @@ def get_device():
     if requested != "cpu" and requested != "cuda" and not requested.startswith("cuda:"):
         raise ModelUnavailable(
             f"Invalid FAKELENS_DEVICE '{requested}'. Use 'auto', 'cpu', 'cuda', or a valid CUDA device such as 'cuda:0'.",
-            hint="Set FAKELENS_DEVICE=auto or FAKELENS_DEVICE=cpu in backend/.env.",
+            hint="Set FAKELENS_DEVICE=auto or FAKELENS_DEVICE=cpu in the repository root .env.",
         )
     try:
         device = torch.device(requested)
     except (RuntimeError, ValueError) as exc:
         raise ModelUnavailable(
             f"Invalid FAKELENS_DEVICE '{requested}'. Use 'auto', 'cpu', or a valid CUDA device such as 'cuda:0'.",
-            hint="Set FAKELENS_DEVICE=auto or FAKELENS_DEVICE=cpu in backend/.env.",
+            hint="Set FAKELENS_DEVICE=auto or FAKELENS_DEVICE=cpu in the repository root .env.",
         ) from exc
     if device.type == "cuda" and not torch.cuda.is_available():
         log.warning("FAKELENS_DEVICE=cuda but no CUDA device is visible; using CPU.")

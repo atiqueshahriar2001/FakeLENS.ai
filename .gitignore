@@ -1,0 +1,40 @@
+# Environment variables (keep the .env.example templates tracked)
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+.vercel/
+
+# Backend virtualenv, caches and build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+staticfiles/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# Large model weight binaries (compact delta files are tracked)
+backend/ai_engine/models/**/model*.safetensors
+backend/ai_engine/models/**/pytorch_model*.bin
+backend/ai_engine/models/**/*.bin
+backend/ai_engine/models/**/*.pt
+backend/ai_engine/models/**/*.ckpt
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~

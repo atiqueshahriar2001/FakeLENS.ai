@@ -1,13 +1,8 @@
 import axios from 'axios'
 import { storageGet } from '../utils/storage.js'
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api'
-
-
-
-
-
-
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? 'http://127.0.0.1:8000/api' : '/api')
 
 export const USE_MOCK = String(import.meta.env.VITE_USE_MOCK).toLowerCase() === 'true'
 

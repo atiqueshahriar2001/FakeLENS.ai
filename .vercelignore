@@ -1,0 +1,25 @@
+# Shared local secrets and Vercel project metadata
+.git
+.env
+.env.*
+
+# Frontend: Vercel installs dependencies and creates dist during its build
+frontend/node_modules/
+frontend/dist/
+
+# Backend: local environments, generated files, and test-only code
+backend/.venv/
+backend/venv/
+backend/**/__pycache__/
+backend/**/*.py[cod]
+backend/**/tests.py
+backend/**/test_*.py
+backend/.env
+backend/staticfiles/
+
+# Exclude full-size/legacy model weights but keep compact delta safetensors
+backend/ai_engine/models/**/model*.safetensors
+backend/ai_engine/models/**/pytorch_model*.bin
+backend/ai_engine/models/**/*.bin
+backend/ai_engine/models/**/*.pt
+backend/ai_engine/models/**/*.ckpt

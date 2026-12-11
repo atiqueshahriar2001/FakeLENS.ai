@@ -1,7 +1,8 @@
 """
 Django settings for FakeLENS.ai.
 
-Everything environment-specific comes from .env (see .env.example).
+Everything environment-specific comes from the repository root .env
+(see the root .env.example).
 Secrets are never hardcoded and never reach the frontend.
 """
 from pathlib import Path
@@ -9,13 +10,19 @@ import os
 import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = BASE_DIR.parent
 
 
 try:  
     from dotenv import load_dotenv
-    load_dotenv(BASE_DIR / ".env")
+    load_dotenv(ROOT_DIR / ".env")
 except ImportError:  
     pass
+
+# Vercel functions have an ephemeral, writable /tmp directory. Keep the
+# Hugging Face cache there instead of relying on a writable home directory.
+if os.environ.get("VERCEL") and not os.environ.get("HF_HOME"):
+    os.environ["HF_HOME"] = "/tmp/huggingface"
 
 
 def env(key, default=None):
@@ -39,7 +46,7 @@ def env_list(key, default=""):
 
 
 
-DEBUG = env_bool("DJANGO_DEBUG", True)
+DEBUG = env_bool("DJANGO_DEBUG", not env_bool("VERCEL", False))
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
@@ -52,9 +59,8 @@ if not SECRET_KEY:
     SECRET_KEY = "django-insecure-development-key-do-not-use-in-production"
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
-render_hostname = env("RENDER_EXTERNAL_HOSTNAME")
-if render_hostname and render_hostname not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append(render_hostname)
+if env_bool("VERCEL", False) and ".vercel.app" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(".vercel.app")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -112,8 +118,9 @@ if _database_url:
     DATABASES = {
         "default": dj_database_url.parse(
             _database_url,
-            conn_max_age=env_int("DB_CONN_MAX_AGE", 60),
+            conn_max_age=env_int("DB_CONN_MAX_AGE", 0 if env_bool("VERCEL", False) else 60),
             conn_health_checks=True,
+            ssl_require=env_bool("DB_SSL_REQUIRE", env_bool("VERCEL", False)),
         )
     }
 else:
@@ -126,7 +133,7 @@ else:
             "HOST": env("DB_HOST", "localhost"),
             "PORT": env("DB_PORT", "5432"),
             # Reuse connections across requests; verify they are alive before use.
-            "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 60),
+            "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 0 if env_bool("VERCEL", False) else 60),
             "CONN_HEALTH_CHECKS": True,
             "OPTIONS": {"sslmode": env("DB_SSLMODE", "prefer")},
         }
@@ -207,7 +214,7 @@ _model_dir = Path(env("FAKELENS_MODEL_DIR", "ai_engine/models"))
 FAKELENS = {
     "MODEL_DIR": _model_dir if _model_dir.is_absolute() else BASE_DIR / _model_dir,
     "PRELOAD_MODELS": env_bool("FAKELENS_PRELOAD_MODELS", False),
-    "PRELOAD_GENERATION": env_bool("FAKELENS_PRELOAD_GENERATION", True),
+    "PRELOAD_GENERATION": env_bool("FAKELENS_PRELOAD_GENERATION", not env_bool("VERCEL", False)),
     "DEVICE": env("FAKELENS_DEVICE", "auto"),
     "MAX_LEN": env_int("FAKELENS_MAX_LEN", 128),
 
