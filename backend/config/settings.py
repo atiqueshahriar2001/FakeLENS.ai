@@ -19,11 +19,6 @@ try:
 except ImportError:  
     pass
 
-# Vercel functions have an ephemeral, writable /tmp directory. Keep the
-# Hugging Face cache there instead of relying on a writable home directory.
-if os.environ.get("VERCEL") and not os.environ.get("HF_HOME"):
-    os.environ["HF_HOME"] = "/tmp/huggingface"
-
 
 def env(key, default=None):
     value = os.environ.get(key)
@@ -46,7 +41,7 @@ def env_list(key, default=""):
 
 
 
-DEBUG = env_bool("DJANGO_DEBUG", not env_bool("VERCEL", False))
+DEBUG = env_bool("DJANGO_DEBUG", True)
 
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
@@ -59,8 +54,7 @@ if not SECRET_KEY:
     SECRET_KEY = "django-insecure-development-key-do-not-use-in-production"
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
-if env_bool("VERCEL", False) and ".vercel.app" not in ALLOWED_HOSTS:
-    ALLOWED_HOSTS.append(".vercel.app")
+
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -118,9 +112,9 @@ if _database_url:
     DATABASES = {
         "default": dj_database_url.parse(
             _database_url,
-            conn_max_age=env_int("DB_CONN_MAX_AGE", 0 if env_bool("VERCEL", False) else 60),
+            conn_max_age=env_int("DB_CONN_MAX_AGE", 60),
             conn_health_checks=True,
-            ssl_require=env_bool("DB_SSL_REQUIRE", env_bool("VERCEL", False)),
+            ssl_require=env_bool("DB_SSL_REQUIRE", False),
         )
     }
 else:
@@ -133,7 +127,7 @@ else:
             "HOST": env("DB_HOST", "localhost"),
             "PORT": env("DB_PORT", "5432"),
             # Reuse connections across requests; verify they are alive before use.
-            "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 0 if env_bool("VERCEL", False) else 60),
+            "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 60),
             "CONN_HEALTH_CHECKS": True,
             "OPTIONS": {"sslmode": env("DB_SSLMODE", "prefer")},
         }
@@ -214,7 +208,7 @@ _model_dir = Path(env("FAKELENS_MODEL_DIR", "ai_engine/models"))
 FAKELENS = {
     "MODEL_DIR": _model_dir if _model_dir.is_absolute() else BASE_DIR / _model_dir,
     "PRELOAD_MODELS": env_bool("FAKELENS_PRELOAD_MODELS", False),
-    "PRELOAD_GENERATION": env_bool("FAKELENS_PRELOAD_GENERATION", not env_bool("VERCEL", False)),
+    "PRELOAD_GENERATION": env_bool("FAKELENS_PRELOAD_GENERATION", True),
     "DEVICE": env("FAKELENS_DEVICE", "auto"),
     "MAX_LEN": env_int("FAKELENS_MAX_LEN", 128),
 
