@@ -8,7 +8,7 @@ services:
       - ../.env
     environment:
       DJANGO_ALLOWED_HOSTS: "jefferson-ongoing-angel-compile.trycloudflare.com"
-      CORS_ALLOWED_ORIGIN: https://fakelensai-frontend.vercel.app
+      CORS_ALLOWED_ORIGIN: https://fakelens-ai.vercel.app
     ports:
       - "8000:8000"
     volumes:
