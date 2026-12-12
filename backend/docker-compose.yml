@@ -7,7 +7,7 @@ services:
     env_file:
       - ../.env
     environment:
-      DJANGO_ALLOWED_HOSTS: "foreign-dried-saves-mods.trycloudflare.com"
+      DJANGO_ALLOWED_HOSTS: "jefferson-ongoing-angel-compile.trycloudflare.com"
       CORS_ALLOWED_ORIGIN: https://fakelensai-frontend.vercel.app
     ports:
       - "8000:8000"
