@@ -7,10 +7,8 @@ services:
     env_file:
       - ../.env
     environment:
-      # DATABASE_URL must point to the external Neon instance, e.g.:
-      # postgresql://user:pass@ep-xxx.aws.neon.tech/dbname?sslmode=require
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,0.0.0.0
-      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      CORS_ALLOWED_ORIGINS: https://fakelensai-frontend.vercel.app
     ports:
       - "8000:8000"
     volumes:
