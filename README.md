@@ -72,47 +72,53 @@ result accordingly. See [Scope and honesty guarantees](#scope-and-honesty-guaran
 | Classifier models | mBERT, XLM-RoBERTa base, multilingual DistilBERT, BanglaBERT (fine-tuned checkpoints) |
 | Explainability | LIME, SHAP, scikit-learn |
 | Generation | FLAN-T5 base (local) |
-| Deployment | Vercel (root `vercel.json` — frontend and backend as two Services on one domain), or any WSGI host with Gunicorn |
+| Deployment | Frontend: Vercel; Backend: Dockerized Django application hosted on a CloudJinix VPS; Database: Neon PostgreSQL |
 
 ## Architecture
 
 FakeLENS.ai is a decoupled full-stack application: a React single-page
 application (SPA) in `frontend/` talks to a Django REST API in `backend/` over
-HTTP/JSON. PostgreSQL stores users, conversations, messages, detection results,
-and explanations. Model inference runs inside the Django process
-(`backend/ai_engine/`).
+HTTP/JSON. In production, the frontend is hosted on Vercel, the Dockerized
+Django backend runs on a CloudJinix VPS, and Neon PostgreSQL stores users,
+conversations, messages, detection results, and explanations. Model inference
+runs inside the Django process (`backend/ai_engine/`).
 
 ```mermaid
 flowchart TB
     U["User browser"]
-    subgraph FE["Frontend — React SPA (frontend/, Vite :5173)"]
-        P["Pages: Chat, Dashboard, History, Settings, Login, Register"]
-        S["Services: authService · chatService · detectionService"]
-        A["api.js — Axios instance<br/>Authorization: Token key"]
-        P --> S --> A
+
+    subgraph VERCEL["Frontend hosting — Vercel"]
+        FE["FakeLENS.ai frontend<br/>React.js · Vite · Tailwind CSS"]
+        P["Application pages<br/>Chat · Dashboard · History · Settings · Login · Register"]
+        S["Frontend services<br/>authService · chatService · detectionService"]
+        A["api.js — Axios client<br/>Token authentication"]
+        FE --> P --> S --> A
     end
-    subgraph BE["Backend — Django REST API (backend/, :8000)"]
-        direction TB
-        AC["accounts<br/>register · login · logout · profile"]
-        CB["chatbot<br/>conversations · messages · orchestration"]
-        DT["detection<br/>language · model selection · results"]
-        EX["explainability<br/>LIME · SHAP runners"]
-        AI["ai_engine<br/>registry · loader · inference · generation"]
-        CB --> DT --> AI
-        DT --> EX --> AI
+
+    subgraph VPS["Backend hosting — CloudJinix VPS"]
+        DOCKER["Docker container"]
+        subgraph DJANGO["Django REST API"]
+            AC["accounts<br/>register · login · logout · profile"]
+            CB["chatbot<br/>conversations · messages · orchestration"]
+            DT["detection<br/>language · model selection · results"]
+            EX["explainability<br/>LIME · SHAP runners"]
+            AI["ai_engine<br/>model loading · inference · generation"]
+            MODELS["AI model files / checkpoints<br/>mBERT · XLM-RoBERTa · DistilBERT<br/>BanglaBERT · FLAN-T5"]
+            CB --> DT --> AI
+            DT --> EX
+            AI <--> MODELS
+        end
+        DOCKER --> DJANGO
     end
-    DB[("PostgreSQL<br/>users · conversations · messages<br/>results · explanations")]
-    HF[("Hugging Face Hub<br/>pretrained bases · FLAN-T5 (cached)")]
-    U --> P
-    A -- "HTTP/JSON · /api/*" --> AC
-    A -- "HTTP/JSON · /api/*" --> CB
-    A -- "HTTP/JSON · /api/*" --> DT
-    A -- "HTTP/JSON · /api/*" --> EX
+
+    DB[("Neon PostgreSQL<br/>users · conversations · messages<br/>detection results · explanations")]
+
+    U --> FE
+    A -- "HTTPS / JSON<br/>https://api.fakelens-ai.xyz/api" --> DOCKER
     AC --> DB
     CB --> DB
     DT --> DB
     EX --> DB
-    AI -- "load checkpoints<br/>+ pretrained bases" --> HF
 ```
 
 ### Backend modules
@@ -153,7 +159,7 @@ configured with `envDir: '..'`):
 | Environment | API base URL |
 |---|---|
 | Development | `VITE_API_BASE_URL` if set (`.env.example` sets `http://127.0.0.1:8000/api`); otherwise `http://127.0.0.1:8000/api`. `vite.config.js` also defines an `/api` dev proxy to `http://127.0.0.1:8000` for relative requests. |
-| Production (Vercel) | Same-origin `/api`, routed to the Django service by the root `vercel.json` rewrites. Set `VITE_API_BASE_URL` only if the API lives on a different origin. |
+| Production | `https://api.fakelens-ai.xyz/api` (Django API hosted separately from the Vercel frontend). |
 
 Cross-origin development calls are permitted by the backend's
 `CORS_ALLOWED_ORIGINS` (defaults to `http://localhost:5173` and
@@ -451,7 +457,7 @@ documents every variable. The most important ones:
 | `DB_NAME` / `DB_USER` / `DB_PASSWORD` / `DB_HOST` / `DB_PORT` | `fakelens` / `fakelens` / dev password / `localhost` / `5432` | local PostgreSQL connection |
 | `DB_SSLMODE` | `prefer` | use `require` for managed/remote databases |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | browser origins allowed to call the API |
-| `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api` (dev), `/api` (prod) | Django REST API root used by the frontend |
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000/api` (dev), `https://api.fakelens-ai.xyz/api` (prod) | Django REST API root used by the frontend |
 | `VITE_USE_MOCK` | `false` | `true` = standalone demo mode, no backend calls |
 | `FAKELENS_MODEL_DIR` | `ai_engine/models` | directory holding the four checkpoints |
 | `FAKELENS_PRELOAD_MODELS` / `FAKELENS_PRELOAD_GENERATION` | `False` / `True` in code (both `False` in `.env.example`) | load classifier / FLAN-T5 weights at startup vs. on first request |
@@ -574,72 +580,84 @@ Real (class 1); negative weights push toward Fake — the notebook's
 
 ## Deployment
 
-### Vercel (full-stack, configured in this repo)
+FakeLENS.ai is deployed using a **separate frontend, backend, and database setup**.
 
-The root `vercel.json` deploys `frontend/` and `backend/` as two Vercel
-**Services** on one project and domain: requests to `/api/*` go to Django, all
-other paths to the Vite frontend (with SPA fallback rewrites). To deploy:
+| Component | Hosting provider | Deployment details | URL |
+|---|---|---|---|
+| Frontend | Vercel | React, Vite, and Tailwind CSS application | [https://fakelens-ai.vercel.app](https://fakelens-ai.vercel.app) |
+| Backend | CloudJinix VPS | Dockerized Django REST API, hosted on a VPS | [https://api.fakelens-ai.xyz](https://api.fakelens-ai.xyz) |
+| Database | Neon | Managed PostgreSQL database | [Neon](https://neon.tech/) |
+| Domain | CloudJinix | Custom domain purchased for the backend API | `fakelens-ai.xyz` |
 
-1. Import the repository with **Root Directory** set to the repository root
-   and **Framework Preset** set to **Services** (Vercel Services is currently
-   in beta; the preset must be set for the root config to take effect).
-2. Connect a managed PostgreSQL database and set these Environment Variables
-   for Production and Preview:
+### Frontend deployment (Vercel)
 
-   ```text
-   DJANGO_DEBUG=False
-   DJANGO_SECRET_KEY=<long-random-secret>
-   DATABASE_URL=<managed-postgresql-connection-string>
-   DB_SSLMODE=require
+The frontend is deployed independently on Vercel.
+
+1. Import the repository into Vercel and configure the project to use the `frontend/` directory as the Root Directory.
+2. Set the production environment variables:
+
+   ```env
+   VITE_API_BASE_URL=https://api.fakelens-ai.xyz/api
    VITE_USE_MOCK=false
-   FAKELENS_PRELOAD_MODELS=False
-   FAKELENS_PRELOAD_GENERATION=False
    ```
 
-   `VERCEL` is supplied automatically (`.vercel.app` hosts are allowed by
-   default; add custom domains to `DJANGO_ALLOWED_HOSTS`).
-   `VITE_API_BASE_URL` is only needed for a separately hosted API.
-3. Apply migrations from a trusted environment with the production
-   `DATABASE_URL`: `cd backend && python manage.py migrate`.
+3. Build and deploy the frontend. The deployed website is available at:
 
-The backend service root is `backend/`; Vercel detects Django from
-`backend/manage.py` and `backend/requirements.txt`, and Django settings place
-the Hugging Face cache under `/tmp` on Vercel (`HF_HOME`), since function
-filesystems are ephemeral. Caveats: Vercel's Python bundle and duration limits
-apply (the backend service sets `maxDuration: 300`, and the uncompressed
-Python bundle limit is 500 MB); PyTorch plus the explainability stack can
-approach the bundle limit, and CPU LIME/SHAP may time out — in that case,
-deploy inference on a dedicated model service. The root `.vercelignore`
-excludes full-size model weights while retaining the compact checkpoints.
-Use the managed PostgreSQL database for durable data; function disk is not
-persistent.
+   **[https://fakelens-ai.vercel.app](https://fakelens-ai.vercel.app)**
 
-### Persistent server (Gunicorn)
+### Backend deployment (CloudJinix VPS + Docker)
 
-For a long-running deployment on a persistent server:
+The Django REST API is containerized with Docker and hosted on a VPS purchased from **CloudJinix.com**. The custom domain `fakelens-ai.xyz` was also purchased through CloudJinix and is used for the API subdomain.
+
+- **Backend API:** [https://api.fakelens-ai.xyz](https://api.fakelens-ai.xyz)
+- **Hosting:** CloudJinix VPS
+- **Deployment method:** Dockerized Django application
+
+Configure the backend's production environment with the appropriate values for your VPS and domain. At minimum, the deployment needs:
+
+```env
+DJANGO_DEBUG=False
+DJANGO_SECRET_KEY=<long-random-secret>
+DJANGO_ALLOWED_HOSTS=api.fakelens-ai.xyz
+CORS_ALLOWED_ORIGINS=https://fakelens-ai.vercel.app
+DATABASE_URL=<neon-postgresql-connection-string>
+DB_SSLMODE=require
+FAKELENS_PRELOAD_MODELS=False
+FAKELENS_PRELOAD_GENERATION=False
+```
+
+Keep secrets and database credentials in the VPS environment; do not commit them to the repository. Apply database migrations after configuring the production database:
 
 ```bash
-export DJANGO_DEBUG=False
-export DJANGO_SECRET_KEY="<generated>"
-export DJANGO_ALLOWED_HOSTS=api.example.com
-export CORS_ALLOWED_ORIGINS=https://app.example.com
-
-cd backend
 python manage.py migrate
 python manage.py collectstatic --noinput
 python manage.py check --deploy
 python manage.py check_models
-
-pip install gunicorn
-gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --threads 4 --timeout 180
 ```
 
-Sizing notes: each worker loads its own copy of the weights (roughly 2–3 GB
-per worker for the four transformers at fp32, plus about 1 GB for FLAN-T5 when
-preloaded), so keep `--workers` low and prefer `--threads`.
-`FAKELENS_PRELOAD_MODELS=True` trades boot time for a warm first request.
-The 180-second timeout is required because a full LIME + SHAP analysis can
-outlast the 30-second default.
+The Docker container should run Django using a production WSGI server such as Gunicorn. Ensure it listens on the port exposed by the VPS or its reverse proxy.
+
+### Database deployment (Neon PostgreSQL)
+
+FakeLENS.ai uses **Neon PostgreSQL** as its production database. The Django backend connects to Neon using the `DATABASE_URL` environment variable.
+
+- Create or select a PostgreSQL project/database in Neon.
+- Copy the connection string from the Neon dashboard.
+- Set it as `DATABASE_URL` in the backend's production environment.
+- Set `DB_SSLMODE=require` for the managed database connection.
+
+Do not put the Neon connection string in frontend environment variables or commit it to Git.
+
+### Production API configuration
+
+The frontend sends API requests to the separately hosted Django backend. Configure these frontend environment variables in Vercel:
+
+```env
+VITE_API_BASE_URL=https://api.fakelens-ai.xyz/api
+VITE_USE_MOCK=false
+```
+
+The backend must allow the deployed frontend origin through `CORS_ALLOWED_ORIGINS` and include `api.fakelens-ai.xyz` in `DJANGO_ALLOWED_HOSTS`.
 
 ## Testing
 
