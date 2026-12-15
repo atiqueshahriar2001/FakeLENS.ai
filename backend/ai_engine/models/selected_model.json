@@ -1,0 +1,7 @@
+{
+  "selected_model": "xlmr_base",
+  "best_by_language": {
+    "Bangla": "banglabert",
+    "English": "xlmr_base"
+  }
+}

@@ -1,0 +1,57 @@
+<<<<<<< HEAD
+=======
+# Environment variables (keep the .env.example templates tracked)
+>>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
+.env
+.env.*
+!.env.example
+
+<<<<<<< HEAD
+=======
+# Frontend dependencies and build output
+>>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+.vercel/
+
+<<<<<<< HEAD
+=======
+# Backend virtualenv, caches and build output
+>>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+staticfiles/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+<<<<<<< HEAD
+*.log
+
+=======
+# Logs
+*.log
+
+# Large model weight binaries (compact delta files are tracked)
+>>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
+backend/ai_engine/models/**/model*.safetensors
+backend/ai_engine/models/**/pytorch_model*.bin
+backend/ai_engine/models/**/*.bin
+backend/ai_engine/models/**/*.pt
+backend/ai_engine/models/**/*.ckpt
+
+<<<<<<< HEAD
+=======
+# OS files
+>>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
