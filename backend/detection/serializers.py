@@ -1,21 +1,10 @@
 from django.conf import settings
 from rest_framework import serializers
-<<<<<<< HEAD
 from ai_engine.registry import MODELS
 from explainability.serializers import ExplanationSerializer
 from .models import DetectionResult
 from .preprocessing import max_chars
 
-=======
-
-from ai_engine.registry import MODELS
-from explainability.serializers import ExplanationSerializer
-
-from .models import DetectionResult
-from .preprocessing import max_chars
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class DetectionResultSerializer(serializers.ModelSerializer):
     explanation = ExplanationSerializer(read_only=True)
     model_label = serializers.SerializerMethodField()
@@ -41,14 +30,7 @@ class DetectionResultSerializer(serializers.ModelSerializer):
     def get_model_label(self, obj):
         return MODELS.get(obj.model_name, {}).get("label", obj.model_name)
 
-<<<<<<< HEAD
 class DetectionResultListSerializer(serializers.ModelSerializer):
-=======
-
-class DetectionResultListSerializer(serializers.ModelSerializer):
-    """Lighter shape for /history/: no explanation payload, excerpt only."""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     model_label = serializers.SerializerMethodField()
     original_text = serializers.CharField(source="excerpt", read_only=True)
 
@@ -72,19 +54,7 @@ class DetectionResultListSerializer(serializers.ModelSerializer):
     def get_model_label(self, obj):
         return MODELS.get(obj.model_name, {}).get("label", obj.model_name)
 
-<<<<<<< HEAD
 class AnalyzeSerializer(serializers.Serializer):
-=======
-
-class AnalyzeSerializer(serializers.Serializer):
-    """
-    Input for POST /api/detection/analyze/.
-
-    Accepts either `text` or a plain-text `file` upload. Validation happens
-    here so no oversized or undecodable payload reaches a transformer.
-    """
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     text = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
     file = serializers.FileField(required=False)
     model = serializers.ChoiceField(

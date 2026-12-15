@@ -6,11 +6,6 @@ User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
-<<<<<<< HEAD
-=======
-    """The public shape of a user. Never includes the password hash."""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     class Meta:
         model = User
         fields = ("id", "username", "email", "first_name", "last_name", "date_joined")
@@ -45,18 +40,10 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs["password"] != attrs.pop("password2"):
             raise serializers.ValidationError({"password2": "The two passwords do not match."})
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         validate_password(attrs["password"], User(username=attrs.get("username"), email=attrs.get("email")))
         return attrs
 
     def create(self, validated_data):
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         return User.objects.create_user(**validated_data)
 
 
@@ -70,11 +57,6 @@ class LoginSerializer(serializers.Serializer):
             username=attrs["username"].strip(),
             password=attrs["password"],
         )
-<<<<<<< HEAD
-=======
-        
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         if not user:
             raise serializers.ValidationError({"detail": "Incorrect username or password."})
         if not user.is_active:

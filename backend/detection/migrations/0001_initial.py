@@ -1,22 +1,9 @@
-<<<<<<< HEAD
-=======
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
 
-<<<<<<< HEAD
 class Migration(migrations.Migration):
     initial = True
-=======
-
-class Migration(migrations.Migration):
-
-    initial = True
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     dependencies = [
         ('chatbot', '0001_initial'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),

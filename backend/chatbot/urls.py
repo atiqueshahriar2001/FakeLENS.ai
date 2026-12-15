@@ -1,9 +1,5 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from .views import ConversationViewSet, MessageListCreateView
 
 router = DefaultRouter()

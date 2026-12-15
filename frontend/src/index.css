@@ -14,10 +14,6 @@
   html.dark body { @apply bg-navy-950 text-navy-100; }
   ::selection { @apply bg-electric-500/25; }
 
-<<<<<<< HEAD
-=======
-  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   :focus-visible { @apply outline-none ring-2 ring-electric-500 ring-offset-2 ring-offset-white; }
   html.dark :focus-visible { @apply ring-offset-navy-950; }
 }
@@ -29,11 +25,6 @@
            dark:bg-navy-900/60 dark:border-white/10;
   }
 
-<<<<<<< HEAD
-=======
-  
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   .fl-btn {
     @apply inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium
            transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed select-none;

@@ -1,9 +1,5 @@
 from django.db import migrations, models
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class Migration(migrations.Migration):
 
     dependencies = [

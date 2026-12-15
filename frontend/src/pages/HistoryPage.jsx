@@ -112,10 +112,6 @@ export default function HistoryPage() {
         </div>
       </div>
 
-<<<<<<< HEAD
-=======
-      
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
       {open && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div className="absolute inset-0 animate-fade-in bg-navy-950/50 backdrop-blur-sm" onClick={() => setOpen(null)} />

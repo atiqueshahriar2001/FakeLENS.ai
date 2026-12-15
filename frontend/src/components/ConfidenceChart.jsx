@@ -5,10 +5,6 @@ const FAKE = '#ef4444'
 const REAL = '#22c55e'
 const MUTED = '#94a3b8'
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export default function ConfidenceChart({ fake = 0, real = 0, neutral = false, height = 104 }) {
   const data = [
     { name: 'Real', value: Number(real) || 0, fill: neutral ? MUTED : REAL },
@@ -45,10 +41,6 @@ export default function ConfidenceChart({ fake = 0, real = 0, neutral = false, h
   )
 }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export function ProbabilityBar({ label, value, tone = 'neutral' }) {
   const tones = {
     fake: 'bg-red-500',

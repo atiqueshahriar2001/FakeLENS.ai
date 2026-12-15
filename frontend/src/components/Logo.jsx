@@ -1,10 +1,3 @@
-<<<<<<< HEAD
-=======
-
-
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export default function Logo({ size = 28, className = '' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">

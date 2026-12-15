@@ -10,10 +10,6 @@ import { USE_MOCK } from '../services/api.js'
 export function AuthShell({ children }) {
   return (
     <div className="flex min-h-full">
-<<<<<<< HEAD
-=======
-      
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
       <div className="fl-grid-bg relative hidden w-1/2 flex-col justify-between border-r p-10 fl-divider lg:flex">
         <Wordmark size={26} />
         <div className="max-w-md">
@@ -42,10 +38,6 @@ export function AuthShell({ children }) {
         </p>
       </div>
 
-<<<<<<< HEAD
-=======
-      
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
       <div className="relative flex w-full flex-col items-center justify-center p-6 lg:w-1/2">
         <div className="absolute right-5 top-5"><ThemeToggle /></div>
         <div className="w-full max-w-sm">

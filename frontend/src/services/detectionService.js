@@ -1,10 +1,6 @@
 import { api, request, requestAllPages, USE_MOCK } from './api.js'
 import { mockDetection } from './mockBackend.js'
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export const analyze = ({ text, model, conversation, signal }) =>
   USE_MOCK
     ? mockDetection.analyze({ text })
@@ -30,10 +26,6 @@ export const getExplanation = (resultId) =>
 export const analytics = () =>
   USE_MOCK ? mockDetection.analytics() : request(() => api.get('/analytics/overview/').then((r) => r.data))
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export const MODEL_REGISTRY = [
   { key: 'auto', label: 'Auto (language-aware)', hf: null, scope: 'All', note: 'Bangla -> BanglaBERT, English -> XLM-R base' },
   { key: 'banglabert', label: 'BanglaBERT', hf: 'csebuetnlp/banglabert', scope: 'Bangla' },

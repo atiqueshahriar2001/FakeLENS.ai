@@ -20,10 +20,6 @@ export const clockTime = (iso) =>
 export const fullDate = (iso) =>
   iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export function groupByRecency(items, key = 'updated_at') {
   const now = new Date()
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()

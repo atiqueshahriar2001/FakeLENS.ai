@@ -5,19 +5,11 @@ from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from ai_engine import generation, loader
 from ai_engine.registry import LABEL2ID, MODELS
 from chatbot.models import Conversation
 from chatbot.orchestration import analyse_text
 from config.throttling import DetectionThrottle
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from .language import describe
 from .models import DetectionResult
 from .serializers import (
@@ -26,22 +18,7 @@ from .serializers import (
     DetectionResultSerializer,
 )
 
-<<<<<<< HEAD
 class AnalyzeView(APIView):
-=======
-
-class AnalyzeView(APIView):
-    """
-    POST /api/detection/analyze/
-
-    Body: { text | file, model?, conversation?, explain? }
-
-    Returns the full DetectionResult with its explanation. If no usable
-    checkpoint is installed this returns 503 naming the path that was
-    searched — never a substituted or simulated prediction.
-    """
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     permission_classes = [IsAuthenticated]
     throttle_classes = [DetectionThrottle]
 
@@ -74,14 +51,7 @@ class AnalyzeView(APIView):
             DetectionResultSerializer(result).data, status=status.HTTP_201_CREATED
         )
 
-<<<<<<< HEAD
 class DetectionHistoryView(ListAPIView):
-=======
-
-class DetectionHistoryView(ListAPIView):
-    """GET /api/detection/history/ — only the requesting user's results."""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     serializer_class = DetectionResultListSerializer
     permission_classes = [IsAuthenticated]
 
@@ -98,14 +68,7 @@ class DetectionHistoryView(ListAPIView):
             qs = qs.filter(original_text__icontains=search)
         return qs
 
-<<<<<<< HEAD
 class DetectionResultDetailView(RetrieveAPIView):
-=======
-
-class DetectionResultDetailView(RetrieveAPIView):
-    """GET /api/detection/results/{id}/"""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     serializer_class = DetectionResultSerializer
     permission_classes = [IsAuthenticated]
 
@@ -114,20 +77,7 @@ class DetectionResultDetailView(RetrieveAPIView):
             "explanation"
         )
 
-<<<<<<< HEAD
 class AnalyticsOverviewView(APIView):
-=======
-
-class AnalyticsOverviewView(APIView):
-    """
-    GET /api/analytics/overview/
-
-    Counts describe what the classifiers predicted on this user's own
-    submissions. They are not a measure of model accuracy, and not a measure
-    of how much misinformation exists.
-    """
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -176,20 +126,7 @@ class AnalyticsOverviewView(APIView):
             }
         )
 
-<<<<<<< HEAD
 class DetectionStatusView(APIView):
-=======
-
-class DetectionStatusView(APIView):
-    """
-    GET /api/detection/status/
-
-    What the engine can actually do right now: which checkpoints are on disk,
-    which are missing and where they were expected. The UI uses this to
-    explain an unavailable model instead of guessing.
-    """
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -207,14 +144,7 @@ class DetectionStatusView(APIView):
             }
         )
 
-<<<<<<< HEAD
 class LanguageDetectView(APIView):
-=======
-
-class LanguageDetectView(APIView):
-    """POST /api/detection/language/ — cheap helper, no model involved."""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     permission_classes = [IsAuthenticated]
 
     def post(self, request):

@@ -14,15 +14,6 @@ function Meta({ icon: Icon, label, value }) {
   )
 }
 
-<<<<<<< HEAD
-=======
-
-
-
-
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export default function DetectionResultCard({ result }) {
   if (!result) return null
 
@@ -58,10 +49,6 @@ export default function DetectionResultCard({ result }) {
 
   return (
     <div className={`overflow-hidden rounded-2xl border bg-white shadow-card dark:bg-navy-900/60 ${tone.ring}`}>
-<<<<<<< HEAD
-=======
-      
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
       <div className={`flex flex-wrap items-center gap-3 px-5 py-4 ${tone.head}`}>
         <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/70 dark:bg-white/10 ${tone.text}`}>
           <tone.Icon size={20} />
@@ -86,10 +73,6 @@ export default function DetectionResultCard({ result }) {
       )}
 
       <div className="space-y-5 px-5 py-5">
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-3">
             <ProbabilityBar label="P(Real)" value={result.real_probability} tone={isDemo ? 'neutral' : 'real'} />
@@ -98,10 +81,6 @@ export default function DetectionResultCard({ result }) {
           <ConfidenceChart fake={result.fake_probability} real={result.real_probability} neutral={isDemo} />
         </div>
 
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         <div className="grid grid-cols-2 gap-4 border-t pt-4 fl-divider sm:grid-cols-3">
           <Meta icon={Cpu} label="Model" value={isDemo ? 'Not connected' : modelLabel(result.model_name)} />
           <Meta icon={Languages} label="Language" value={result.detected_language || '—'} />

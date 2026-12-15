@@ -1,10 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export default function ExplanationShell({ icon: Icon, title, caption, badge, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
@@ -31,11 +27,7 @@ export default function ExplanationShell({ icon: Icon, title, caption, badge, de
 }
 
 export function WeightRow({ word, value, max }) {
-<<<<<<< HEAD
   const positive = value > 0
-=======
-  const positive = value > 0 
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   const width = max > 0 ? `${(Math.abs(value) / max) * 100}%` : '0%'
   return (
     <li className="grid grid-cols-[minmax(0,7.5rem)_1fr_3.5rem] items-center gap-2.5 text-xs">
@@ -71,10 +63,6 @@ export function Legend() {
   )
 }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export function splitWeights(items = []) {
   const clean = items.filter((p) => Array.isArray(p) && p.length >= 2 && Number.isFinite(Number(p[1])))
     .map(([w, v]) => [String(w), Number(v)])

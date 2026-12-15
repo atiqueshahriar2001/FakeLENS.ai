@@ -6,13 +6,6 @@ import { storageGet, storageSet } from '../utils/storage.js'
 
 const COLLAPSE_KEY = 'fakelens.sidebar.collapsed'
 
-<<<<<<< HEAD
-=======
-
-
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export default function MainLayout() {
   const { conversationId } = useParams()
   const chat = useChat(conversationId)

@@ -1,24 +1,3 @@
-<<<<<<< HEAD
-=======
-"""Compact checkpoints for the FakeLENS classifiers (small enough for GitHub, loads with one call).
-
-Why: the notebook freezes the embeddings and the lower encoder layers, so those weights are identical to
-the public pretrained model. A full checkpoint stores them anyway (XLM-R: 556 MB). A compact checkpoint
-stores only the weights that were trained, in fp16, split into shards of <= 40 MB:
-
-    <model>/
-        config.json, tokenizer files     (same as save_pretrained)
-        delta-00001-of-00003.safetensors ...   trained layers only
-        compact.json                     base model + pinned revision, tensor -> shard map, SHA-256 per shard
-
-At load time the pretrained base is fetched once from the Hugging Face Hub (cached afterwards, pinned to the
-revision used for training) and the trained tensors are copied over it. Output is the same as the full
-checkpoint (differences are fp16 rounding only). Folders that hold a normal full checkpoint still load.
-
-    save_compact(model, tokenizer, out_dir, base_hf)        # notebook, after training
-    load_classifier(path, torch_dtype=None)                 # compact OR full folder -> model
-"""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 import hashlib
 import json
 import os
@@ -27,20 +6,12 @@ from pathlib import Path
 
 FORMAT = "fakelens-compact-v1"
 MANIFEST = "compact.json"
-<<<<<<< HEAD
 DEFAULT_SHARD_MB = 40
-=======
-DEFAULT_SHARD_MB = 40            # GitHub warns above 50 MB per file and rejects above 100 MB
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 GITHUB_SAFE_FILE_MB = 95
 _FULL_WEIGHTS = ("model.safetensors", "model.safetensors.index.json",
                  "pytorch_model.bin", "pytorch_model.bin.index.json")
 
 
-<<<<<<< HEAD
-=======
-# --------------------------------------------------------------------------- pure helpers (no torch)
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 def is_compact(path):
     return (Path(path) / MANIFEST).is_file()
 
@@ -64,11 +35,6 @@ def sha256_file(path, chunk=1 << 20):
 
 
 def plan_shards(sizes, limit_bytes):
-<<<<<<< HEAD
-=======
-    """Greedy, order-preserving packing of {tensor name: bytes} into shards of at most limit_bytes
-    (a single tensor bigger than the limit gets a shard of its own)."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     shards, cur, cur_bytes = [], [], 0
     for name, n in sizes.items():
         if cur and cur_bytes + n > limit_bytes:
@@ -82,19 +48,11 @@ def plan_shards(sizes, limit_bytes):
 
 
 def is_trained_name(param_name, freeze):
-<<<<<<< HEAD
-=======
-    """Same rule as the notebook's build_model: embeddings and the first `freeze` layers are frozen."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     m = re.search(r"layer\.(\d+)\.", param_name)
     return not ("embeddings" in param_name or (m and int(m.group(1)) < freeze))
 
 
 def is_loadable(path):
-<<<<<<< HEAD
-=======
-    """True when the folder can be loaded: config + (all compact shards | full weights)."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     p = Path(path)
     if not (p / "config.json").is_file():
         return False
@@ -108,10 +66,6 @@ def is_loadable(path):
 
 
 def check_files(path, manifest=None, verify_hash=True):
-<<<<<<< HEAD
-=======
-    """Raise ValueError if a shard is missing, has the wrong size or a wrong SHA-256 (e.g. a broken copy)."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     p = Path(path)
     man = manifest or read_manifest(p)
     for fname, meta in man["files"].items():
@@ -126,22 +80,11 @@ def check_files(path, manifest=None, verify_hash=True):
 
 
 def folder_report(path):
-<<<<<<< HEAD
-=======
-    """(total MB, largest file MB, file count) of a folder - to check GitHub's 100 MB per-file limit."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     sizes = [f.stat().st_size for f in Path(path).rglob("*") if f.is_file()]
     return sum(sizes) / 1e6, max(sizes, default=0) / 1e6, len(sizes)
 
 
-<<<<<<< HEAD
 def save_compact(model, tokenizer, out_dir, base_hf, shard_mb=DEFAULT_SHARD_MB, names=None, revision=None):
-=======
-# --------------------------------------------------------------------------- save
-def save_compact(model, tokenizer, out_dir, base_hf, shard_mb=DEFAULT_SHARD_MB, names=None, revision=None):
-    """Write the trained weights of `model` (names = its requires_grad parameters unless given) as a compact
-    checkpoint in `out_dir`. `base_hf` is the Hub id the model was fine-tuned from."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     import torch
     params = dict(model.named_parameters())
     if names is None:
@@ -158,10 +101,6 @@ def _write(tensors, config, tokenizer, out_dir, base_hf, revision, shard_mb):
     from safetensors.torch import save_file
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-<<<<<<< HEAD
-=======
-    # remove leftovers of an older save, so the folder never mixes formats or keeps a >100 MB file
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     for pattern in ("delta-*.safetensors", "model*.safetensors", "model*.safetensors.index.json",
                     "pytorch_model*.bin", "pytorch_model*.bin.index.json"):
         for old in out.glob(pattern):
@@ -185,19 +124,10 @@ def _write(tensors, config, tokenizer, out_dir, base_hf, revision, shard_mb):
                 "weight_map": weight_map, "files": files}
     tmp = out / (MANIFEST + ".tmp")
     tmp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-<<<<<<< HEAD
     os.replace(tmp, out / MANIFEST)
 
 
 def convert_full_to_compact(src_dir, dst_dir, base_hf, freeze, tokenizer=None, shard_mb=DEFAULT_SHARD_MB):
-=======
-    os.replace(tmp, out / MANIFEST)           # written last: a folder with a manifest is complete
-
-
-def convert_full_to_compact(src_dir, dst_dir, base_hf, freeze, tokenizer=None, shard_mb=DEFAULT_SHARD_MB):
-    """Turn an existing full checkpoint (save_pretrained folder) into a compact one without retraining.
-    `freeze` = number of frozen bottom layers used in training (MODELS[name]['freeze'])."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     import torch
     from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
     if Path(src_dir).resolve() == Path(dst_dir).resolve():
@@ -209,14 +139,7 @@ def convert_full_to_compact(src_dir, dst_dir, base_hf, freeze, tokenizer=None, s
     save_compact(model, tok, dst_dir, base_hf, shard_mb=shard_mb, names=names, revision=revision)
 
 
-<<<<<<< HEAD
 def load_compact(path, torch_dtype=None, verify=True, base=None):
-=======
-# --------------------------------------------------------------------------- load
-def load_compact(path, torch_dtype=None, verify=True, base=None):
-    """Pretrained base (from the Hub cache) + the trained tensors from `path`. `base` can point to a local
-    folder with the pretrained model (offline use)."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     import torch
     from safetensors.torch import load_file
     from transformers import AutoConfig, AutoModelForSequenceClassification
@@ -256,10 +179,6 @@ def load_compact(path, torch_dtype=None, verify=True, base=None):
 
 
 def load_classifier(path, torch_dtype=None, **kwargs):
-<<<<<<< HEAD
-=======
-    """Load a classifier folder written by the notebook: compact (new) or full (old save_pretrained)."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     if is_compact(path):
         return load_compact(path, torch_dtype=torch_dtype, **kwargs)
     from transformers import AutoModelForSequenceClassification
@@ -267,10 +186,6 @@ def load_classifier(path, torch_dtype=None, **kwargs):
 
 
 def verify_equivalence(full_dir, compact_dir, texts, max_len=128, tol=0.02):
-<<<<<<< HEAD
-=======
-    """Run both folders on `texts` (CPU, fp32) and compare P(Fake)/P(Real). Returns a dict with `ok`."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     import torch
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained(str(compact_dir))

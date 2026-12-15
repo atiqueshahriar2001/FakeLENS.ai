@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-=======
-
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 const memory = new Map()
 const removed = new Set()
 
@@ -26,10 +20,6 @@ export function storageSet(key, value) {
   try {
     globalThis.localStorage?.setItem(key, text)
   } catch {
-<<<<<<< HEAD
-=======
-    
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   }
 }
 
@@ -39,9 +29,5 @@ export function storageRemove(key) {
   try {
     globalThis.localStorage?.removeItem(key)
   } catch {
-<<<<<<< HEAD
-=======
-    
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   }
 }

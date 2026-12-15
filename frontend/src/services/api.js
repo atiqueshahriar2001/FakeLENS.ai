@@ -1,7 +1,6 @@
 import axios from 'axios'
 import { storageGet } from '../utils/storage.js'
 
-<<<<<<< HEAD
 const rawUseMock = String(import.meta.env.VITE_USE_MOCK ?? '').trim().toLowerCase()
 if (rawUseMock !== '' && rawUseMock !== 'true' && rawUseMock !== 'false') {
   throw new Error(`Invalid VITE_USE_MOCK value: "${import.meta.env.VITE_USE_MOCK}". Expected "true" or "false".`)
@@ -13,22 +12,12 @@ if (!USE_MOCK && !rawApiBaseUrl) {
   throw new Error('Missing required environment variable: VITE_API_BASE_URL.')
 }
 export const API_BASE_URL = rawApiBaseUrl
-=======
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? 'http://127.0.0.1:8000/api' : '/api')
-
-export const USE_MOCK = String(import.meta.env.VITE_USE_MOCK).toLowerCase() === 'true'
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 
 export const TOKEN_KEY = 'fakelens.token'
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
-<<<<<<< HEAD
   timeout: 180000,
-=======
-  timeout: 180000, 
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   headers: { 'Content-Type': 'application/json' },
   withCredentials: false,
 })
@@ -39,18 +28,10 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export const isCanceled = (error) =>
   error?.code === 'ERR_CANCELED' || error?.code === 'ABORT_ERR' ||
   error?.name === 'CanceledError' || error?.name === 'AbortError' || error?.__canceled === true
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export function toApiError(error) {
   if (error?.__fakelens) return error
   if (isCanceled(error)) {
@@ -107,10 +88,6 @@ export async function request(fn) {
   }
 }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export async function requestAllPages(path) {
   return request(async () => {
     const items = []

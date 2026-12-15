@@ -1,24 +1,8 @@
 from django.conf import settings
 from django.db import models
-<<<<<<< HEAD
 from ai_engine.registry import MODELS
 
 class DetectionResult(models.Model):
-=======
-
-from ai_engine.registry import MODELS
-
-
-class DetectionResult(models.Model):
-    """
-    One classifier run, stored verbatim.
-
-    These are the model's own numbers. They are never recomputed or rounded
-    into a different verdict after the fact, and `predicted_label` is always
-    the argmax of the two probabilities below.
-    """
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     class Label(models.TextChoices):
         FAKE = "Fake", "Likely Fake"
         REAL = "Real", "Likely Real"
@@ -28,10 +12,6 @@ class DetectionResult(models.Model):
         on_delete=models.CASCADE,
         related_name="detection_results",
     )
-<<<<<<< HEAD
-=======
-    
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     message = models.OneToOneField(
         "chatbot.Message",
         on_delete=models.SET_NULL,
@@ -53,11 +33,6 @@ class DetectionResult(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-<<<<<<< HEAD
-=======
-        
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         ordering = ("-created_at", "-id")
         indexes = [
             models.Index(fields=["user", "-created_at"]),

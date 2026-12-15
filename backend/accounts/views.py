@@ -6,29 +6,15 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
-<<<<<<< HEAD
 from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
 
 User = get_user_model()
-=======
-
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
-
-User = get_user_model()
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 def _auth_payload(user):
     token, _ = Token.objects.get_or_create(user=user)
     return {"token": token.key, "user": UserSerializer(user).data}
 
 
 class RegisterView(APIView):
-<<<<<<< HEAD
-=======
-    """POST /api/auth/register/ -> { token, user }"""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     permission_classes = [AllowAny]
     throttle_classes = [AnonRateThrottle]
 
@@ -40,11 +26,6 @@ class RegisterView(APIView):
 
 
 class LoginView(APIView):
-<<<<<<< HEAD
-=======
-    """POST /api/auth/login/ -> { token, user }"""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     permission_classes = [AllowAny]
     throttle_classes = [AnonRateThrottle]
 
@@ -55,11 +36,6 @@ class LoginView(APIView):
 
 
 class LogoutView(APIView):
-<<<<<<< HEAD
-=======
-    """POST /api/auth/logout/ — deletes the token, so it cannot be reused."""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
@@ -68,11 +44,6 @@ class LogoutView(APIView):
 
 
 class ProfileView(RetrieveUpdateAPIView):
-<<<<<<< HEAD
-=======
-    """GET/PATCH /api/auth/profile/ — always the requesting user, never another."""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     serializer_class = UserSerializer
     permission_classes = [IsAuthenticated]
 

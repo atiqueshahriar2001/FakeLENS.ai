@@ -21,10 +21,6 @@ export default function ChatPage() {
   const active = conversations.find((c) => String(c.id) === String(conversationId))
   const isEmpty = !conversationId && !messages.length
 
-<<<<<<< HEAD
-=======
-  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   const onScroll = () => {
     const el = scrollRef.current
     if (!el) return
@@ -37,10 +33,6 @@ export default function ChatPage() {
 
   useEffect(() => { setAtBottom(true) }, [conversationId])
 
-<<<<<<< HEAD
-=======
-  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   const pick = (prompt) => setSeed({ text: `${prompt}\n\n`, nonce: Date.now() })
 
   return (

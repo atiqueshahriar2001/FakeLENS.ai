@@ -8,17 +8,6 @@ import { storageGet, storageSet } from '../utils/storage.js'
 
 const MODEL_KEY = 'fakelens.model'
 
-<<<<<<< HEAD
-=======
-
-
-
-
-
-
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export default function useChat(conversationId) {
   const navigate = useNavigate()
   const toast = useToast()
@@ -34,11 +23,6 @@ export default function useChat(conversationId) {
   const abortRef = useRef(null)
   const sendLockRef = useRef(false)
   const activeConversationIdRef = useRef(conversationId || null)
-<<<<<<< HEAD
-=======
-  
-  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   const skipLoadRef = useRef(null)
 
   useEffect(() => { storageSet(MODEL_KEY, model) }, [model])
@@ -56,10 +40,6 @@ export default function useChat(conversationId) {
 
   useEffect(() => { refreshConversations() }, [refreshConversations])
 
-<<<<<<< HEAD
-=======
-  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   useEffect(() => {
     let alive = true
     if (!conversationId) { setMessages([]); return }
@@ -89,11 +69,7 @@ export default function useChat(conversationId) {
   }, [navigate])
 
   const renameConversation = useCallback(async (id, title) => {
-<<<<<<< HEAD
     setConversations((cs) => cs.map((c) => (c.id === id ? { ...c, title } : c)))
-=======
-    setConversations((cs) => cs.map((c) => (c.id === id ? { ...c, title } : c))) 
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     try {
       await chatService.renameConversation(id, title)
     } catch (e) {
@@ -133,10 +109,6 @@ export default function useChat(conversationId) {
     setMessages((m) => [...m, optimisticUser])
 
     try {
-<<<<<<< HEAD
-=======
-      
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
       if (!convId) {
         const conv = await chatService.createConversation(
           text.trim().split('\n')[0].slice(0, 56) || 'New analysis',
@@ -174,10 +146,6 @@ export default function useChat(conversationId) {
         }
         setStage('Classifying, then building LIME/SHAP evidence')
         const turn = await chatService.sendMessage(convId, text, model, controller.signal)
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         const userMsg = turn.user_message || { ...optimisticUser, pending: false }
         const assistantMsg = turn.assistant_message || turn
         if (String(activeConversationIdRef.current) === String(convId)) {
@@ -188,11 +156,6 @@ export default function useChat(conversationId) {
       refreshConversations()
     } catch (e) {
       setMessages((m) => m.filter((x) => x.id !== optimisticUser.id))
-<<<<<<< HEAD
-=======
-      
-      
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
       if (isCanceled(e)) {
         toast.info('Analysis stopped.')
         refreshConversations()
@@ -214,11 +177,6 @@ export default function useChat(conversationId) {
     if (sending) return
     const lastUser = [...messages].reverse().find((m) => m.role === 'user')
     if (!lastUser) return
-<<<<<<< HEAD
-=======
-    
-    
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     await send(lastUser.content)
   }, [messages, send, sending])
 

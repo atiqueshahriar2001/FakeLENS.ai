@@ -7,11 +7,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [booting, setBooting] = useState(true)
 
-<<<<<<< HEAD
-=======
-  
-  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   useEffect(() => {
     let alive = true
     ;(async () => {
@@ -21,11 +16,6 @@ export function AuthProvider({ children }) {
           if (alive) setUser(profile)
         }
       } catch (error) {
-<<<<<<< HEAD
-=======
-        
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         if (error.status === 401) authService.clearToken()
       } finally {
         if (alive) setBooting(false)
@@ -50,12 +40,6 @@ export function AuthProvider({ children }) {
     try {
       await authService.logout()
     } catch {
-<<<<<<< HEAD
-=======
-      
-      
-      
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     } finally {
       setUser(null)
     }

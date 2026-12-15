@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 from pathlib import Path
 import os
 import sys
@@ -13,35 +12,11 @@ except ImportError:
     pass
 
 _is_collectstatic = Path(sys.argv[0]).name == "manage.py" and len(sys.argv) > 1 and sys.argv[1] == "collectstatic"
-=======
-"""
-Django settings for FakeLENS.ai.
-
-Everything environment-specific comes from the repository root .env
-(see the root .env.example).
-Secrets are never hardcoded and never reach the frontend.
-"""
-from pathlib import Path
-import os
-import dj_database_url
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-ROOT_DIR = BASE_DIR.parent
-
-
-try:  
-    from dotenv import load_dotenv
-    load_dotenv(ROOT_DIR / ".env")
-except ImportError:  
-    pass
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 
 def env(key, default=None):
     value = os.environ.get(key)
     return default if value is None or value == "" else value
 
-<<<<<<< HEAD
 def require_env(key):
     value = env(key)
     if value is None:
@@ -71,24 +46,10 @@ def env_int(key, default=None):
         return int(raw)
     except (TypeError, ValueError) as exc:
         raise RuntimeError(f"Invalid integer value for environment variable {key}.") from exc
-=======
-
-def env_bool(key, default=False):
-    return str(env(key, default)).strip().lower() in {"1", "true", "yes", "on"}
-
-
-def env_int(key, default):
-    try:
-        return int(env(key, default))
-    except (TypeError, ValueError):
-        return default
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 
 def env_list(key, default=""):
     return [item.strip() for item in str(env(key, default)).split(",") if item.strip()]
 
-<<<<<<< HEAD
 DEBUG = env_bool("DJANGO_DEBUG", False)
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
@@ -104,24 +65,6 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "")
 if not ALLOWED_HOSTS and not _is_collectstatic:
     raise RuntimeError("DJANGO_ALLOWED_HOSTS must be set in the environment or root .env.")
-=======
-
-
-DEBUG = env_bool("DJANGO_DEBUG", True)
-
-SECRET_KEY = env("DJANGO_SECRET_KEY")
-if not SECRET_KEY:
-    if not DEBUG:
-        raise RuntimeError(
-            "DJANGO_SECRET_KEY must be set when DJANGO_DEBUG=False. "
-            "Generate one with: python -c \"from django.core.management.utils "
-            "import get_random_secret_key as k; print(k())\""
-        )
-    SECRET_KEY = "django-insecure-development-key-do-not-use-in-production"
-
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -175,7 +118,6 @@ TEMPLATES = [
 
 
 _database_url = env("DATABASE_URL")
-<<<<<<< HEAD
 _db_conn_max_age = env_int("DB_CONN_MAX_AGE", 60)
 _db_sslmode = env("DB_SSLMODE", "prefer")
 _use_database_url = bool(_database_url) and _database_url != "custom_URL"
@@ -215,30 +157,6 @@ else:
             "CONN_MAX_AGE": _db_conn_max_age,
             "CONN_HEALTH_CHECKS": True,
             "OPTIONS": {"sslmode": _db_sslmode},
-=======
-if _database_url:
-    DATABASES = {
-        "default": dj_database_url.parse(
-            _database_url,
-            conn_max_age=env_int("DB_CONN_MAX_AGE", 60),
-            conn_health_checks=True,
-            ssl_require=env_bool("DB_SSL_REQUIRE", False),
-        )
-    }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": env("DB_NAME", "fakelens"),
-            "USER": env("DB_USER", "fakelens"),
-            "PASSWORD": env("DB_PASSWORD", ""),
-            "HOST": env("DB_HOST", "localhost"),
-            "PORT": env("DB_PORT", "5432"),
-            # Reuse connections across requests; verify they are alive before use.
-            "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 60),
-            "CONN_HEALTH_CHECKS": True,
-            "OPTIONS": {"sslmode": env("DB_SSLMODE", "prefer")},
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         }
     }
 
@@ -287,25 +205,15 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "user": env("FAKELENS_THROTTLE_USER", "240/hour"),
         "anon": env("FAKELENS_THROTTLE_ANON", "20/hour"),
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         "detection": env("FAKELENS_THROTTLE_DETECTION", "20/min"),
     },
     "EXCEPTION_HANDLER": "config.exception_handler.fakelens_exception_handler",
 }
 
 
-<<<<<<< HEAD
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "")
 if not CORS_ALLOWED_ORIGINS and not _is_collectstatic:
     raise RuntimeError("CORS_ALLOWED_ORIGINS must be set in the environment or root .env.")
-=======
-CORS_ALLOWED_ORIGINS = env_list(
-    "CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
-)
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 CORS_ALLOW_CREDENTIALS = False
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
@@ -314,11 +222,7 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-<<<<<<< HEAD
     SECURE_HSTS_SECONDS = 31536000
-=======
-    SECURE_HSTS_SECONDS = env_int("DJANGO_HSTS_SECONDS", 31536000)
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -330,13 +234,8 @@ _model_dir = Path(env("FAKELENS_MODEL_DIR", "ai_engine/models"))
 FAKELENS = {
     "MODEL_DIR": _model_dir if _model_dir.is_absolute() else BASE_DIR / _model_dir,
     "PRELOAD_MODELS": env_bool("FAKELENS_PRELOAD_MODELS", False),
-<<<<<<< HEAD
     "PRELOAD_GENERATION": env_bool("FAKELENS_PRELOAD_GENERATION", False),
     "DEVICE": env("FAKELENS_DEVICE", "cpu"),
-=======
-    "PRELOAD_GENERATION": env_bool("FAKELENS_PRELOAD_GENERATION", True),
-    "DEVICE": env("FAKELENS_DEVICE", "auto"),
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     "MAX_LEN": env_int("FAKELENS_MAX_LEN", 128),
 
     "ENABLE_XAI": env_bool("FAKELENS_ENABLE_XAI", True),

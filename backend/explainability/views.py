@@ -2,41 +2,16 @@ from django.shortcuts import get_object_or_404
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-<<<<<<< HEAD
 from config.throttling import DetectionThrottle
 from detection.models import DetectionResult
-=======
-
-from config.throttling import DetectionThrottle
-from detection.models import DetectionResult
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from .models import Explanation
 from .serializers import ExplanationSerializer
 from .services import explain_result
 
-<<<<<<< HEAD
 class ExplanationDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get_throttles(self):
-=======
-
-class ExplanationDetailView(APIView):
-    """
-    GET  /api/explainability/{result_id}/   -> the stored LIME/SHAP evidence
-    POST /api/explainability/{result_id}/   -> recompute it
-
-    404 covers both "no such result" and "not yours", so result IDs belonging
-    to other users cannot be enumerated.
-    """
-
-    permission_classes = [IsAuthenticated]
-
-    def get_throttles(self):
-        
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         if self.request.method == "POST":
             return [DetectionThrottle()]
         return super().get_throttles()

@@ -152,20 +152,12 @@ export default function Sidebar({
 
   return (
     <>
-<<<<<<< HEAD
-=======
-      
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
       {mobileOpen && <div className="fixed inset-0 z-30 animate-fade-in bg-navy-950/50 backdrop-blur-sm md:hidden" onClick={onCloseMobile} />}
 
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex w-[272px] shrink-0 flex-col border-r bg-white transition-transform duration-300 ease-out fl-divider dark:bg-navy-950
           md:static md:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
       >
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         <div className="flex items-center justify-between px-3 py-3">
           <Link to="/" onClick={onCloseMobile} className="rounded-lg px-1"><Wordmark size={24} /></Link>
           <div className="flex items-center gap-0.5">
@@ -200,10 +192,6 @@ export default function Sidebar({
           </div>
         </div>
 
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         <nav className="fl-scroll mt-3 flex-1 overflow-y-auto pb-2" aria-label="Conversation history">
           {loading ? (
             <SkeletonList rows={6} />
@@ -235,10 +223,6 @@ export default function Sidebar({
           )}
         </nav>
 
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         <div className="border-t px-3 py-2 fl-divider">
           <ul className="mb-2 space-y-0.5">
             {NAV.map(({ to, label, icon: Icon }) => (

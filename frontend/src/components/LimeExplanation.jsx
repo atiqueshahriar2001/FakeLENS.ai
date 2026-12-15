@@ -1,17 +1,9 @@
 import { Highlighter } from 'lucide-react'
 import ExplanationShell, { EmptyExplanation, Legend, WeightRow, splitWeights } from './ExplanationShell.jsx'
 
-<<<<<<< HEAD
 function HighlightedText({ text = '', weights = [], max = 0 }) {
   if (!text) return null
   const lookup = new Map(weights.map(([w, v]) => [w.toLowerCase(), v]))
-=======
-
-function HighlightedText({ text = '', weights = [], max = 0 }) {
-  if (!text) return null
-  const lookup = new Map(weights.map(([w, v]) => [w.toLowerCase(), v]))
-  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   const parts = text.split(/([^\wঀ-৿‌‍]+)/u)
 
   return (

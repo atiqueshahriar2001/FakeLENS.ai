@@ -1,24 +1,8 @@
-<<<<<<< HEAD
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from ai_engine import generation, loader
 from ai_engine.registry import LABEL2ID, MODELS
 
-=======
-"""
-`python manage.py check_models`
-
-Prints exactly which trained checkpoints are present, which are missing, and
-what the generative layer can do. Run this before trusting /api/detection/.
-"""
-from django.conf import settings
-from django.core.management.base import BaseCommand
-
-from ai_engine import generation, loader
-from ai_engine.registry import LABEL2ID, MODELS
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class Command(BaseCommand):
     help = "Report the availability of the trained models and the generative layer."
 

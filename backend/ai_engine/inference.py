@@ -1,44 +1,17 @@
-<<<<<<< HEAD
 import logging
 import inspect
 import time
 from django.conf import settings
-=======
-"""
-Classification. Mirrors `load_predictor()` from the notebook: the same
-tokenizer settings, the same length-sorted batching, and the same output
-shape — an (n, 2) array of [P(Fake), P(Real)].
-"""
-import logging
-import inspect
-import time
-
-from django.conf import settings
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from . import loader
 from .registry import FAKE_INDEX, ID2LABEL, REAL_INDEX, model_label
 
 log = logging.getLogger("fakelens.inference")
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 def _max_len():
     return settings.FAKELENS.get("MAX_LEN", 128)
 
 
 def predict_proba(texts, model_key, batch_size=32):
-<<<<<<< HEAD
-=======
-    """
-    Returns a numpy array of shape (len(texts), 2): [P(Fake), P(Real)].
-
-    Sorting by length before batching means each batch pads to its own longest
-    item, exactly as in the notebook. Results are written back in input order.
-    """
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     import numpy as np
     import torch
 
@@ -60,13 +33,6 @@ def predict_proba(texts, model_key, batch_size=32):
                 padding=True,
                 return_tensors="pt",
             ).to(device)
-<<<<<<< HEAD
-=======
-            # Some tokenizers (including BertTokenizer used with the local
-            # DistilBERT checkpoint) emit token_type_ids even when the model
-            # forward method does not accept them. Pass only inputs supported
-            # by this model architecture.
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
             accepted_inputs = inspect.signature(model.forward).parameters
             model_inputs = {key: value for key, value in encoded.items()
                             if key in accepted_inputs}
@@ -77,17 +43,7 @@ def predict_proba(texts, model_key, batch_size=32):
 
 
 def make_predictor(model_key, batch_size=32):
-<<<<<<< HEAD
     loader.load(model_key)
-=======
-    """
-    Returns f(texts) -> (n, 2) probabilities, for LIME and SHAP.
-
-    The closure loads the model once, so the thousands of perturbed texts an
-    explainer sends do not each trigger a cache lookup.
-    """
-    loader.load(model_key)  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 
     def predict(texts):
         return predict_proba(texts, model_key, batch_size=batch_size)
@@ -96,15 +52,6 @@ def make_predictor(model_key, batch_size=32):
 
 
 def classify(text, model_key):
-<<<<<<< HEAD
-=======
-    """
-    Classifies one text and returns the structured result the API exposes.
-
-    `confidence` is the winning class probability — the model's own certainty,
-    which is not a measure of factual accuracy.
-    """
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     started = time.perf_counter()
     probs = predict_proba([text], model_key)[0]
     elapsed = time.perf_counter() - started

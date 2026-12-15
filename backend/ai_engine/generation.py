@@ -1,34 +1,11 @@
-<<<<<<< HEAD
 import logging
 import threading
 from django.conf import settings
-=======
-"""
-The generative layer.
-
-Its job is to put the classifier's result into words. It is given the
-structured facts and is never allowed to change them: the label and the
-probabilities in a response always come from `inference.classify()`, and the
-template path below is what runs whenever a generative model is unavailable.
-
-FLAN-T5 is the only generative model. Deterministic evidence templates are
-used for Bangla and as a safe fallback if the model cannot be loaded.
-"""
-import logging
-import threading
-
-from django.conf import settings
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from . import loader
 from .exceptions import GenerationUnavailable
 from .registry import model_label
 
 log = logging.getLogger("fakelens.generation")
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 _flan = None
 _flan_lock = threading.RLock()
 
@@ -42,18 +19,7 @@ def _conf(key, default=None):
     return settings.FAKELENS.get(key, default)
 
 
-<<<<<<< HEAD
 def _words_for(evidence, predicted, supports, k):
-=======
-
-def _words_for(evidence, predicted, supports, k):
-    """
-    Words pushing toward (supports=True) or against the predicted class.
-
-    Identical to `words_for()` in the notebook: weights are signed toward
-    Real, so for a Fake prediction the sign test inverts.
-    """
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     want_real = predicted == "Real"
     ranked = sorted(evidence, key=lambda item: -abs(item[1]))
     picked = [w for w, v in ranked if ((v > 0) == want_real) == supports]
@@ -61,10 +27,6 @@ def _words_for(evidence, predicted, supports, k):
 
 
 def collect_evidence(explanation):
-<<<<<<< HEAD
-=======
-    """Flattens the LIME and SHAP pairs into one signed list."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     if not explanation:
         return []
     out = []
@@ -78,16 +40,7 @@ def collect_evidence(explanation):
     return out
 
 
-<<<<<<< HEAD
 def _template_explanation(context):
-=======
-
-def _template_explanation(context):
-    """
-    The guaranteed path: a readable explanation built only from facts we hold.
-    Used for Bangla and whenever FLAN-T5 is unavailable or returns no text.
-    """
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     label = context["predicted_label"]
     conf = context["confidence"]
     evidence = collect_evidence(context.get("explanation"))
@@ -125,10 +78,6 @@ def _template_explanation(context):
     return "\n\n".join(parts)
 
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 def _load_flan():
     global _flan
     if _flan is not None:
@@ -159,10 +108,6 @@ def _load_flan():
 
 
 def preload():
-<<<<<<< HEAD
-=======
-    """Load FLAN-T5 before serving requests; report failure without hiding it."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     try:
         _load_flan()
         return True
@@ -204,24 +149,9 @@ def _context_block(context):
     )
 
 
-<<<<<<< HEAD
 def explain_prediction(context):
     language = context.get("detected_language")
 
-=======
-
-def explain_prediction(context):
-    """
-    Turns a classification into prose.
-
-    Returns (text, source) where source is 'FLAN-T5' or 'template'.
-    Always returns something: a model failure degrades to the template and
-    is logged, never surfaced as a different prediction.
-    """
-    language = context.get("detected_language")
-
-    
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     if language == "English":
         try:
             evidence = collect_evidence(context.get("explanation"))
@@ -237,11 +167,6 @@ def explain_prediction(context):
             )
             text = _flan_generate(prompt)
             if text:
-<<<<<<< HEAD
-=======
-                
-                
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
                 return (
                     f"{text}\n\n"
                     f"Prediction: **Likely {context['predicted_label']}** "
@@ -252,11 +177,7 @@ def explain_prediction(context):
                 ), "FLAN-T5"
         except GenerationUnavailable as exc:
             log.warning("FLAN-T5 unavailable, using template: %s", exc)
-<<<<<<< HEAD
         except Exception as exc:
-=======
-        except Exception as exc:  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
             log.warning("FLAN-T5 generation failed, using template: %s", exc)
     else:
         log.info("Language is %s; FLAN-T5 has no Bengali script, using the template.", language)
@@ -265,15 +186,6 @@ def explain_prediction(context):
 
 
 def answer_followup(question, context, history=None):
-<<<<<<< HEAD
-=======
-    """
-    Answers a follow-up about an analysis already in the conversation.
-
-    FLAN-T5 answers English follow-ups from stored evidence. Bengali follow-ups
-    use the deterministic evidence template because FLAN-T5 lacks Bengali.
-    """
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     language = context.get("detected_language")
     if language == "English":
         try:
@@ -310,10 +222,6 @@ def answer_followup(question, context, history=None):
 
 
 def generation_status():
-<<<<<<< HEAD
-=======
-    """What the generative layer can currently do, for the status endpoint."""
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     status = {"provider": "flan-t5", "followups_supported": True}
     status["model"] = _conf("FLAN_T5_MODEL", "google/flan-t5-base")
     status["loaded"] = _flan is not None

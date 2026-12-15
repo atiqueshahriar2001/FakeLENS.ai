@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import override_settings
@@ -6,25 +5,6 @@ from django.urls import reverse
 from rest_framework.test import APITestCase
 from ai_engine.exceptions import ModelUnavailable
 from chatbot.models import Conversation, Message
-=======
-"""
-Tests that do not need the trained weights.
-
-Inference is patched where a prediction is required, so the routing,
-permissions and persistence logic can be checked on any machine. Anything
-that would need a real forward pass is marked and skipped instead of being
-faked into a pass.
-"""
-from unittest.mock import patch
-
-from django.contrib.auth import get_user_model
-from django.urls import reverse
-from rest_framework.test import APITestCase
-
-from ai_engine.exceptions import ModelUnavailable
-from chatbot.models import Conversation, Message
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from .language import bangla_ratio, detect_language
 from .models import DetectionResult
 from .preprocessing import build_content, truncate_for_xai
@@ -48,10 +28,6 @@ FAKE_PREDICTION = {
     "processing_time": 0.12,
 }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class LanguageDetectionTests(APITestCase):
     def test_scripts_are_separated(self):
         self.assertEqual(detect_language(BANGLA), "Bangla")
@@ -69,10 +45,6 @@ class LanguageDetectionTests(APITestCase):
         self.assertLessEqual(ratio, 1.0)
         self.assertEqual(detect_language(text), "Mixed")
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class PreprocessingTests(APITestCase):
     def test_build_content_matches_notebook_format(self):
         self.assertEqual(build_content("Title", "Body"), "Title | Body")
@@ -83,10 +55,6 @@ class PreprocessingTests(APITestCase):
         text = " ".join(str(i) for i in range(400))
         self.assertEqual(len(truncate_for_xai(text).split()), 120)
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class SelectionTests(APITestCase):
     def test_bangla_prefers_banglabert(self):
         with patch("detection.selection.loader.available_models",
@@ -125,11 +93,7 @@ class SelectionTests(APITestCase):
             self.assertEqual(key, "distilbert")
             self.assertIn("fallback", reason)
 
-<<<<<<< HEAD
 @override_settings(SECURE_SSL_REDIRECT=False)
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class AuthTests(APITestCase):
     def test_register_then_profile(self):
         response = self.client.post(reverse("auth-register"), {
@@ -179,37 +143,21 @@ class AuthTests(APITestCase):
         self.assertEqual(self.client.get(reverse("conversation-list")).status_code, 401)
         self.assertEqual(self.client.get(reverse("detection-history")).status_code, 401)
 
-<<<<<<< HEAD
 @override_settings(SECURE_SSL_REDIRECT=False)
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class AuthenticatedTestCase(APITestCase):
     def setUp(self):
         self.user = User.objects.create_user("owner", "owner@example.com", "Str0ngPassphrase!")
         self.other = User.objects.create_user("intruder", "intruder@example.com", "Str0ngPassphrase!")
         self.client.force_authenticate(self.user)
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class ConversationTests(AuthenticatedTestCase):
     def test_crud_cycle(self):
         created = self.client.post(reverse("conversation-list"), {"title": "First"}, format="json")
         self.assertEqual(created.status_code, 201)
         cid = created.data["id"]
-<<<<<<< HEAD
         renamed = self.client.patch(reverse("conversation-detail", args=[cid]),
                                     {"title": "Renamed"}, format="json")
         self.assertEqual(renamed.data["title"], "Renamed")
-=======
-
-        renamed = self.client.patch(reverse("conversation-detail", args=[cid]),
-                                    {"title": "Renamed"}, format="json")
-        self.assertEqual(renamed.data["title"], "Renamed")
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         self.assertEqual(self.client.delete(reverse("conversation-detail", args=[cid])).status_code, 204)
         self.assertFalse(Conversation.objects.filter(pk=cid).exists())
 
@@ -221,10 +169,6 @@ class ConversationTests(AuthenticatedTestCase):
         self.assertEqual(self.client.delete(reverse("conversation-detail", args=[theirs.pk])).status_code, 404)
         self.assertEqual(len(self.client.get(reverse("conversation-list")).data["results"]), 0)
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class ChatPipelineTests(AuthenticatedTestCase):
     def setUp(self):
         super().setUp()
@@ -239,13 +183,7 @@ class ChatPipelineTests(AuthenticatedTestCase):
         response = self.client.post(self.url, {"content": ENGLISH}, format="json")
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(response.data["meta"]["route"], "analysis")
-<<<<<<< HEAD
         result = response.data["assistant_message"]["detection_result"]
-=======
-
-        result = response.data["assistant_message"]["detection_result"]
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         self.assertEqual(result["predicted_label"], "Fake")
         self.assertAlmostEqual(result["fake_probability"], 0.91)
         self.assertEqual(result["detected_language"], "English")
@@ -282,10 +220,6 @@ class ChatPipelineTests(AuthenticatedTestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.data["error_code"], "model_unavailable")
         self.assertEqual(response.data["missing_dependency"]["searched_path"], "/models/xlmr_base")
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         self.assertEqual(DetectionResult.objects.count(), 0)
         self.assertEqual(Message.objects.count(), 0)
         self.assertEqual(self.conversation.title, "New analysis")
@@ -313,10 +247,6 @@ class ChatPipelineTests(AuthenticatedTestCase):
         url = reverse("conversation-messages", args=[theirs.pk])
         self.assertEqual(self.client.post(url, {"content": ENGLISH}, format="json").status_code, 404)
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 class HistoryAndAnalyticsTests(AuthenticatedTestCase):
     def _result(self, user, label="Fake", language="English", model="xlmr_base", confidence=0.9):
         return DetectionResult.objects.create(
@@ -350,10 +280,6 @@ class HistoryAndAnalyticsTests(AuthenticatedTestCase):
         self._result(self.user, label="Fake")
         self._result(self.user, label="Real", language="Bangla", model="banglabert")
         self._result(self.other, label="Fake")
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         data = self.client.get(reverse("analytics-overview")).data
         self.assertEqual(data["total_analyses"], 2)
         self.assertEqual(data["fake_count"], 1)

@@ -7,11 +7,7 @@ import { hasBangla } from '../utils/format.js'
 const MAX_CHARS = 20000
 const MIN_CHARS = 2
 const ACCEPT = '.txt,.md,text/plain,text/markdown'
-<<<<<<< HEAD
 const MAX_FILE_BYTES = 1024 * 1024
-=======
-const MAX_FILE_BYTES = 1024 * 1024 
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 
 export default function ChatInput({ onSend, busy = false, onStop, model, onModelChange, autoFocus = true, seed = null }) {
   const [value, setValue] = useState('')
@@ -21,10 +17,6 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
   const fileRef = useRef(null)
   const toast = useToast()
 
-<<<<<<< HEAD
-=======
-  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   useEffect(() => {
     const el = areaRef.current
     if (!el) return
@@ -34,11 +26,6 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
 
   useEffect(() => { if (autoFocus) areaRef.current?.focus() }, [autoFocus])
 
-<<<<<<< HEAD
-=======
-  
-  
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
   useEffect(() => {
     if (!seed?.text) return
     setValue(seed.text)
@@ -98,10 +85,6 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
   return (
     <div className="px-3 pb-3 sm:px-6 sm:pb-5">
       <div className="mx-auto w-full max-w-3xl">
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         <div className="mb-2 flex items-center justify-between gap-3 px-1">
           <label className="flex items-center gap-2 text-[11px] fl-muted">
             <span className="hidden sm:inline">Classifier</span>

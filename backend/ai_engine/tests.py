@@ -1,19 +1,8 @@
-<<<<<<< HEAD
 import tempfile
 from pathlib import Path
 from unittest.mock import Mock, patch
 from django.conf import settings
 from django.test import TestCase, override_settings
-=======
-"""Checks on the served configuration and the honesty guarantees."""
-import tempfile
-from pathlib import Path
-from unittest.mock import Mock, patch
-
-from django.conf import settings
-from django.test import TestCase, override_settings
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from . import generation, loader
 from .exceptions import ModelUnavailable
 from .registry import ID2LABEL, LABEL2ID, MODELS, supports_language
@@ -127,11 +116,6 @@ class GenerationTests(TestCase):
         generate.assert_not_called()
 
     def test_evidence_sign_convention_follows_the_predicted_class(self):
-<<<<<<< HEAD
-=======
-        
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         evidence = [("ministry", -0.4), ("confirmed", 0.2)]
         self.assertEqual(generation._words_for(evidence, "Fake", True, 5), ["ministry"])
         self.assertEqual(generation._words_for(evidence, "Fake", False, 5), ["confirmed"])

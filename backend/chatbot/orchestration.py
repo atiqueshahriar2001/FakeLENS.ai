@@ -1,34 +1,5 @@
-<<<<<<< HEAD
 import logging
 from django.db import transaction
-=======
-"""
-Turns one user message into an assistant reply.
-
-Routing
--------
-A message is either an article to classify or a question about one. The
-decision uses an explicit, inspectable rule rather than a model:
-
-  1. Long enough to be an article (>= ARTICLE_MIN_WORDS words, or
-     >= ARTICLE_MIN_CHARS characters)                        -> classify
-  2. Short, but the conversation already holds an analysis    -> follow-up
-  3. Short, with nothing analysed yet                         -> ask for an article
-
-The reason is returned alongside the reply, so a user can always see why their
-message was treated the way it was.
-
-Invariant
----------
-Whatever the generative layer writes, the label and the probabilities attached
-to the reply come from `inference.classify()`. Generation describes a result;
-it never produces one.
-"""
-import logging
-
-from django.db import transaction
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from ai_engine import generation, inference
 from detection.language import detect_language
 from detection.models import DetectionResult
@@ -106,15 +77,6 @@ def _history(conversation, limit=8):
 
 
 def analyse_text(user, text, *, requested_model="auto", message=None, explain=True):
-<<<<<<< HEAD
-=======
-    """
-    Classifies `text`, stores the result, and attaches XAI evidence.
-
-    Returns the saved DetectionResult. Raises ModelUnavailable when no usable
-    checkpoint exists — the caller surfaces that instead of a prediction.
-    """
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     cleaned = normalise(text)
     language = detect_language(cleaned)
     model_key, reason = select_model(language, requested_model)
@@ -139,12 +101,6 @@ def analyse_text(user, text, *, requested_model="auto", message=None, explain=Tr
         try:
             explain_result(result)
         except Exception as exc:
-<<<<<<< HEAD
-=======
-            # XAI is additive: a failure to build evidence must not discard a
-            # valid classifier prediction. The chat path can still produce its
-            # normal fallback explanation from the stored prediction.
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
             log.warning(
                 "Could not build explanation for detection result %s: %s", result.pk, exc
             )
@@ -153,16 +109,6 @@ def analyse_text(user, text, *, requested_model="auto", message=None, explain=Tr
 
 
 def handle_user_message(conversation, content, *, requested_model="auto"):
-<<<<<<< HEAD
-=======
-    """
-    Creates the user turn and the assistant turn for one message.
-
-    Returns (user_message, assistant_message, meta). If analysis fails, the
-    partial turn and any associated result are removed before the error is
-    returned to the caller.
-    """
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     user = conversation.user
     text = normalise(content)
     language = detect_language(text)
@@ -190,10 +136,6 @@ def handle_user_message(conversation, content, *, requested_model="auto"):
     meta["route"] = route
 
     if route == "analysis":
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         assistant_message = Message.objects.create(
             conversation=conversation, role=Message.Role.ASSISTANT, content=""
         )
@@ -202,12 +144,6 @@ def handle_user_message(conversation, content, *, requested_model="auto"):
                 user, text, requested_model=requested_model, message=assistant_message
             )
         except Exception:
-<<<<<<< HEAD
-=======
-            
-            
-            
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
             with transaction.atomic():
                 DetectionResult.objects.filter(message=assistant_message).delete()
                 assistant_message.delete()

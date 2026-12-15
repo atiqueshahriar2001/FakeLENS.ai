@@ -1,29 +1,7 @@
-<<<<<<< HEAD
 from django.conf import settings
 from ai_engine import loader
 from ai_engine.exceptions import ModelUnavailable
 from ai_engine.registry import MODELS, is_valid_key, model_label, supports_language
-=======
-"""
-Language-aware model selection.
-
-Rules, in order:
-  Bangla  -> BanglaBERT        (fine-tuned on Bangla only)
-  English -> XLM-RoBERTa base  (strongest bilingual model in the notebook)
-  Mixed / Unknown -> the best available bilingual model. BanglaBERT is never
-      chosen here: it never saw English during training, so using it on mixed
-      text would be an unvalidated extrapolation.
-
-Every rule degrades to the next available bilingual checkpoint, so a partial
-install still works — and the choice is always reported back to the caller.
-"""
-from django.conf import settings
-
-from ai_engine import loader
-from ai_engine.exceptions import ModelUnavailable
-from ai_engine.registry import MODELS, is_valid_key, model_label, supports_language
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from .language import BANGLA, ENGLISH
 
 PREFERRED = {
@@ -33,27 +11,10 @@ PREFERRED = {
 
 MULTILINGUAL_FALLBACK = ["xlmr_base", "mbert", "distilbert"]
 
-<<<<<<< HEAD
 def candidates_for(language):
     return PREFERRED.get(language, MULTILINGUAL_FALLBACK)
 
 def select_model(language, requested=None):
-=======
-
-def candidates_for(language):
-    return PREFERRED.get(language, MULTILINGUAL_FALLBACK)
-
-
-def select_model(language, requested=None):
-    """
-    Returns (model_key, reason).
-
-    `requested` is the user's choice from the UI; 'auto' or None means decide
-    by language. An explicit choice is honoured even when it is a weaker fit,
-    because model comparison is a feature — but a model that cannot serve the
-    language at all is refused rather than quietly swapped.
-    """
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     available = loader.available_models()
     if not available:
         model_dir = settings.FAKELENS["MODEL_DIR"]

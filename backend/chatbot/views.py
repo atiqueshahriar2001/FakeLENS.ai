@@ -3,13 +3,7 @@ from rest_framework import status, viewsets
 from rest_framework.generics import ListAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-<<<<<<< HEAD
 from config.throttling import DetectionThrottle
-=======
-
-from config.throttling import DetectionThrottle
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from .models import Conversation, Message
 from .orchestration import handle_user_message
 from .serializers import (
@@ -19,30 +13,13 @@ from .serializers import (
     MessageSerializer,
 )
 
-<<<<<<< HEAD
 class OwnedConversationMixin:
-=======
-
-class OwnedConversationMixin:
-    """Every lookup is filtered by the requesting user, so IDs cannot be probed."""
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     permission_classes = [IsAuthenticated]
 
     def owned_conversations(self):
         return Conversation.objects.filter(user=self.request.user)
 
-<<<<<<< HEAD
 class ConversationViewSet(OwnedConversationMixin, viewsets.ModelViewSet):
-=======
-
-class ConversationViewSet(OwnedConversationMixin, viewsets.ModelViewSet):
-    """
-    GET/POST   /api/chat/conversations/
-    GET/PATCH/DELETE /api/chat/conversations/{id}/
-    """
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     def get_queryset(self):
         qs = self.owned_conversations().annotate(
             message_count_annotated=Count("messages")
@@ -65,25 +42,10 @@ class ConversationViewSet(OwnedConversationMixin, viewsets.ModelViewSet):
         serializer.save(user=self.request.user)
 
     def update(self, request, *args, **kwargs):
-<<<<<<< HEAD
         kwargs["partial"] = True
         return super().update(request, *args, **kwargs)
 
 class MessageListCreateView(OwnedConversationMixin, ListAPIView):
-=======
-        kwargs["partial"] = True  
-        return super().update(request, *args, **kwargs)
-
-
-class MessageListCreateView(OwnedConversationMixin, ListAPIView):
-    """
-    GET  /api/chat/conversations/{id}/messages/  -> the full thread
-    POST /api/chat/conversations/{id}/messages/  -> { user_message, assistant_message, meta }
-
-    The POST runs the whole pipeline: classify, explain, generate.
-    """
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     serializer_class = MessageSerializer
 
     def get_throttles(self):
@@ -112,10 +74,6 @@ class MessageListCreateView(OwnedConversationMixin, ListAPIView):
             requested_model=payload.validated_data.get("model") or "auto",
         )
 
-<<<<<<< HEAD
-=======
-        
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
         assistant_message = (
             Message.objects.select_related("detection_result__explanation")
             .get(pk=assistant_message.pk)

@@ -1,8 +1,4 @@
 from django.urls import path
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 from .views import LoginView, LogoutView, ProfileView, RegisterView
 
 urlpatterns = [

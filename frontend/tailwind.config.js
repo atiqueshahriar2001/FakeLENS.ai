@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export default {
   darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],

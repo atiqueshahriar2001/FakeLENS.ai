@@ -1,21 +1,8 @@
-<<<<<<< HEAD
 import django.db.models.deletion
 from django.db import migrations, models
 
 class Migration(migrations.Migration):
     initial = True
-=======
-
-
-import django.db.models.deletion
-from django.db import migrations, models
-
-
-class Migration(migrations.Migration):
-
-    initial = True
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
     dependencies = [
         ('detection', '0001_initial'),
     ]

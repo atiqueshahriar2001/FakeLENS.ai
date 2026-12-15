@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-=======
-
-
-
-
-
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 import { storageGet, storageSet } from '../utils/storage.js'
 
 const DB_KEY = 'fakelens.demo.db'
@@ -34,10 +24,6 @@ function save(db) {
 
 export const BANGLA_RE = /[ঀ-৿]/
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export function detectLanguage(text = '') {
   const letters = text.match(/[\p{L}]/gu) || []
   const bangla = letters.filter((letter) => BANGLA_RE.test(letter)).length
@@ -121,14 +107,6 @@ export const mockChat = {
   },
 }
 
-<<<<<<< HEAD
-=======
-
-
-
-
-
->>>>>>> 2fe406cf7e32c4b50caa70aca4bbcc02c97cbf17
 export const mockDetection = {
   async analyze({ text }) {
     await delay(900)
