@@ -56,16 +56,21 @@ export function toApiError(error) {
   const res = error?.response
   let message = 'Something went wrong. Please try again.'
   let fields = {}
+  const authDetail = flattenError(res?.data?.detail).trim().toLowerCase()
+  const authenticationFailure = res?.status === 401 ||
+    authDetail === 'authentication credentials were not provided.' ||
+    authDetail.startsWith('invalid token')
 
   if (!res) {
     message = error?.code === 'ECONNABORTED'
       ? 'The request timed out. Analysis can take a while on CPU — try a shorter article or retry.'
       : 'Cannot reach the FakeLENS.ai API. Is the Django server running?'
-  } else if (res.status === 401) {
+  } else if (authenticationFailure) {
     message = 'Your session has expired. Please sign in again.'
     const requestToken = error?.config?.__fakelensToken
-    if (requestToken && requestToken === storageGet(TOKEN_KEY)) {
-      storageRemove(TOKEN_KEY)
+    const currentToken = storageGet(TOKEN_KEY)
+    if ((!requestToken && !currentToken) || requestToken === currentToken) {
+      if (requestToken) storageRemove(TOKEN_KEY)
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('fakelens:unauthorized'))
       }
