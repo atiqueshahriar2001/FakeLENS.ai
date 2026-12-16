@@ -36,6 +36,7 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
   }, [])
 
   useEffect(() => {
+    if (typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content')) return
     const el = areaRef.current
     if (!el) return
     el.style.height = 'auto'
@@ -174,7 +175,7 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
             placeholder="Paste a news article or ask FakeLENS.ai anything..."
             aria-label="Message FakeLENS.ai"
             aria-invalid={!!error}
-            className="fl-scroll max-h-[232px] w-full resize-none rounded-2xl bg-transparent py-3.5 pl-4 pr-24 text-[14.5px] leading-relaxed outline-none placeholder:text-navy-400 disabled:opacity-60 bn"
+            className="fl-scroll [field-sizing:content] max-h-[232px] w-full resize-none rounded-2xl bg-transparent py-3.5 pl-4 pr-24 text-[14.5px] leading-relaxed outline-none placeholder:text-navy-400 disabled:opacity-60 bn"
           />
 
           <div className="absolute bottom-2 right-2 flex items-center gap-1">
