@@ -189,6 +189,7 @@ class ChatPipelineTests(AuthenticatedTestCase):
         self.assertEqual(result["predicted_label"], "Fake")
         self.assertAlmostEqual(result["fake_probability"], 0.91)
         self.assertEqual(result["detected_language"], "English")
+        self.assertFalse(DetectionResult.objects.get(pk=result["id"]).input_truncated)
         mock_classify.assert_called_once()
 
     @patch("chatbot.orchestration.inference.classify")

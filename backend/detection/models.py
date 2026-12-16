@@ -30,6 +30,7 @@ class DetectionResult(models.Model):
     )
     detected_language = models.CharField(max_length=16)
     processing_time = models.FloatField(help_text="Seconds spent in the forward pass.")
+    input_truncated = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

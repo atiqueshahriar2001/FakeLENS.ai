@@ -3,8 +3,9 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     initial = True
+    replaces = [("explainability", "0001_initial")]
     dependencies = [
-        ('detection', '0001_initial'),
+        ("detection", "results"),
     ]
 
     operations = [

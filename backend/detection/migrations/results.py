@@ -4,8 +4,9 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     initial = True
+    replaces = [("detection", "0001_initial")]
     dependencies = [
-        ('chatbot', '0001_initial'),
+        ("chatbot", "chat"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

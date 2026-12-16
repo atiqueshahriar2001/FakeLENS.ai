@@ -3,8 +3,10 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("explainability", "0001_initial"),
+        ("explainability", "explanations"),
     ]
+
+    replaces = [("explainability", "0002_flan_t5_only")]
 
     operations = [
         migrations.AlterField(

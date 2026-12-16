@@ -3,8 +3,10 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('detection', '0001_initial'),
+        ("detection", "results"),
     ]
+
+    replaces = [("detection", "0002_alter_detectionresult_options")]
 
     operations = [
         migrations.AlterModelOptions(
