@@ -9,19 +9,25 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let alive = true
+    const handleUnauthorized = () => setUser(null)
+    window.addEventListener('fakelens:unauthorized', handleUnauthorized)
+    const bootToken = authService.getToken()
     ;(async () => {
       try {
-        if (authService.getToken()) {
+        if (bootToken) {
           const profile = await authService.profile()
           if (alive) setUser(profile)
         }
       } catch (error) {
-        if (error.status === 401) authService.clearToken()
+        if (error.status === 401 && authService.getToken() === bootToken) authService.clearToken()
       } finally {
         if (alive) setBooting(false)
       }
     })()
-    return () => { alive = false }
+    return () => {
+      alive = false
+      window.removeEventListener('fakelens:unauthorized', handleUnauthorized)
+    }
   }, [])
 
   const login = useCallback(async (credentials) => {

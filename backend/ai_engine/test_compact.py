@@ -32,6 +32,13 @@ class PureLogic(unittest.TestCase):
             (p / "model.safetensors").write_bytes(b"x")
             self.assertTrue(cc.is_loadable(p))
             (p / "model.safetensors").unlink()
+            index = {"weight_map": {"weight": "model-00001.safetensors"}}
+            (p / "model.safetensors.index.json").write_text(json.dumps(index))
+            self.assertFalse(cc.is_loadable(p))
+            (p / "model-00001.safetensors").write_bytes(b"x")
+            self.assertTrue(cc.is_loadable(p))
+            (p / "model.safetensors.index.json").unlink()
+            (p / "model-00001.safetensors").unlink()
             shard = p / "delta-00001-of-00001.safetensors"
             shard.write_bytes(b"abc")
             man = {"format": cc.FORMAT, "base_model": "x/y", "weight_map": {"w": shard.name},
@@ -47,6 +54,21 @@ class PureLogic(unittest.TestCase):
                 cc.check_files(p)
             shard.unlink()
             self.assertFalse(cc.is_loadable(p))
+
+    def test_manifest_rejects_unreferenced_shard_metadata(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            shard = "delta-00001-of-00001.safetensors"
+            metadata = {"sha256": "0" * 64, "bytes": 1}
+            manifest = {
+                "format": cc.FORMAT,
+                "base_model": "x/y",
+                "weight_map": {"weight": shard},
+                "files": {shard: metadata, "unused.safetensors": metadata},
+            }
+            (p / cc.MANIFEST).write_text(json.dumps(manifest))
+            with self.assertRaises(ValueError):
+                cc.read_manifest(p)
 
 try:
     import torch, transformers, safetensors

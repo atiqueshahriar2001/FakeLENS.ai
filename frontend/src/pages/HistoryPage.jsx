@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { Clock, Search, ShieldCheck, ShieldQuestion, ShieldX, X } from 'lucide-react'
 import ChatHeader from '../components/ChatHeader.jsx'
@@ -31,29 +31,40 @@ export default function HistoryPage() {
   const [filter, setFilter] = useState('all')
   const [open, setOpen] = useState(null)
 
+  const openResult = async (result) => {
+    setOpen(result)
+    try {
+      const detail = await detectionService.getResult(result.id)
+      setOpen((current) => current?.id === result.id ? detail : current)
+    } catch (e) {
+      toast.error(e.message)
+    }
+  }
+
   useEffect(() => {
     let alive = true
-    ;(async () => {
+    const timer = setTimeout(async () => {
+      setLoading(true)
       try {
-        const data = await detectionService.history()
+        const data = await detectionService.history({
+          label: filter === 'all' ? undefined : filter,
+          q: query.trim(),
+        })
         if (alive) setRows(Array.isArray(data) ? data : [])
       } catch (e) {
-        if (alive) toast.error(e.message)
+        if (alive) {
+          setRows([])
+          toast.error(e.message)
+        }
       } finally {
         if (alive) setLoading(false)
       }
-    })()
-    return () => { alive = false }
-  }, [toast])
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return rows.filter((r) => {
-      if (filter !== 'all' && r.predicted_label !== filter) return false
-      if (q && !String(r.original_text || '').toLowerCase().includes(q)) return false
-      return true
-    })
-  }, [rows, query, filter])
+    }, query.trim() ? 250 : 0)
+    return () => {
+      alive = false
+      clearTimeout(timer)
+    }
+  }, [filter, query, toast])
 
   return (
     <>
@@ -85,16 +96,20 @@ export default function HistoryPage() {
           ) : !rows.length ? (
             <div className="fl-card grid place-items-center gap-2 px-6 py-16 text-center">
               <Clock size={22} className="text-navy-300" />
-              <p className="text-[14px] font-medium">No analyses yet</p>
-              <p className="max-w-xs text-[12.5px] fl-muted">Every article you submit in a chat is saved here with its prediction and evidence.</p>
+              <p className="text-[14px] font-medium">
+                {query.trim() || filter !== 'all' ? 'Nothing matches those filters.' : 'No analyses yet'}
+              </p>
+              <p className="max-w-xs text-[12.5px] fl-muted">
+                {query.trim() || filter !== 'all'
+                  ? 'Try changing your search or filter.'
+                  : 'Every article you submit in a chat is saved here with its prediction and evidence.'}
+              </p>
             </div>
-          ) : !filtered.length ? (
-            <p className="py-12 text-center text-[13px] fl-muted">Nothing matches those filters.</p>
           ) : (
             <ul className="space-y-2.5">
-              {filtered.map((r) => (
+              {rows.map((r) => (
                 <li key={r.id} className="fl-card overflow-hidden">
-                  <button onClick={() => setOpen(r)} className="w-full p-4 text-left transition hover:bg-navy-50/60 dark:hover:bg-white/[.03]">
+                  <button onClick={() => openResult(r)} className="w-full p-4 text-left transition hover:bg-navy-50/60 dark:hover:bg-white/[.03]">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       <Verdict label={r.predicted_label} />
                       {r.predicted_label && <span className="font-mono text-[11px] tabular-nums fl-muted">{pct(r.confidence, 0)} confidence</span>}

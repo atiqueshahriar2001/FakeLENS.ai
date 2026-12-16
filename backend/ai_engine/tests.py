@@ -1,3 +1,4 @@
+import json
 import tempfile
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -45,6 +46,21 @@ class CheckpointInspectionTests(TestCase):
                 info = loader.inspect_checkpoint("mbert")
                 self.assertFalse(info["available"])
                 self.assertTrue(any("safetensors" in m for m in info["missing"]))
+
+    def test_sharded_checkpoint_reports_missing_weight_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model_path = Path(tmp) / "mbert"
+            model_path.mkdir()
+            (model_path / "config.json").write_text("{}")
+            (model_path / "tokenizer_config.json").write_text("{}")
+            (model_path / "model.safetensors.index.json").write_text(json.dumps({
+                "weight_map": {"weight": "model-00001.safetensors"},
+            }))
+            conf = {**settings.FAKELENS, "MODEL_DIR": Path(tmp)}
+            with override_settings(FAKELENS=conf):
+                info = loader.inspect_checkpoint("mbert")
+            self.assertFalse(info["available"])
+            self.assertIn("model-00001.safetensors", info["missing"])
 
     def test_unreadable_folder_is_reported_instead_of_raising(self):
         path = Path("unreadable-model-folder")

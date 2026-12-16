@@ -1,9 +1,15 @@
-import { storageGet, storageSet } from '../utils/storage.js'
+import { storageGet, storageRemove, storageSet } from '../utils/storage.js'
 
 const DB_KEY = 'fakelens.demo.db'
+const MOCK_USER_KEY = 'fakelens.demo.user'
 const delay = (ms) => new Promise((r) => setTimeout(r, ms))
 const uid = () => Math.random().toString(36).slice(2, 10)
 const emptyDb = () => ({ conversations: [], messages: {}, results: {} })
+
+function saveMockUser(user) {
+  storageSet(MOCK_USER_KEY, JSON.stringify(user))
+  return user
+}
 
 function load() {
   try {
@@ -23,33 +29,46 @@ function save(db) {
 }
 
 export const BANGLA_RE = /[ঀ-৿]/
+const LATIN_RE = /\p{Script=Latin}/u
 
 export function detectLanguage(text = '') {
   const letters = text.match(/[\p{L}]/gu) || []
   const bangla = letters.filter((letter) => BANGLA_RE.test(letter)).length
+  const latin = letters.filter((letter) => LATIN_RE.test(letter)).length
   if (!letters.length) return 'Unknown'
-  const ratio = bangla / letters.length
-  if (ratio >= 0.6) return 'Bangla'
-  if (ratio <= 0.1) return 'English'
-  return 'Mixed'
+  const banglaRatio = bangla / letters.length
+  const latinRatio = latin / letters.length
+  if (banglaRatio >= 0.6) return 'Bangla'
+  if (banglaRatio <= 0.1 && latinRatio >= 0.6) return 'English'
+  if (bangla && latin) return 'Mixed'
+  if (latinRatio >= 0.6) return 'English'
+  return 'Unknown'
 }
 
 export const mockAuth = {
   async login({ username }) {
     await delay(320)
-    const user = { id: 1, username, email: `${username}@demo.local`, first_name: '', last_name: '', date_joined: new Date().toISOString() }
+    const user = saveMockUser({ id: 1, username, email: `${username}@demo.local`, first_name: '', last_name: '', date_joined: new Date().toISOString() })
     return { token: `demo.${uid()}`, user }
   },
   async register({ username, email }) {
     await delay(380)
-    const user = { id: 1, username, email, first_name: '', last_name: '', date_joined: new Date().toISOString() }
+    const user = saveMockUser({ id: 1, username, email, first_name: '', last_name: '', date_joined: new Date().toISOString() })
     return { token: `demo.${uid()}`, user }
   },
   async profile() {
     await delay(120)
+    try {
+      const user = JSON.parse(storageGet(MOCK_USER_KEY) || 'null')
+      if (user && typeof user.username === 'string') return user
+    } catch {
+    }
     return { id: 1, username: 'demo', email: 'demo@demo.local', first_name: '', last_name: '', date_joined: new Date().toISOString() }
   },
-  async logout() { await delay(80) },
+  async logout() {
+    await delay(80)
+    storageRemove(MOCK_USER_KEY)
+  },
 }
 
 export const mockChat = {
@@ -139,9 +158,13 @@ export const mockDetection = {
     save(db)
     return result
   },
-  async history() {
+  async history({ label, q } = {}) {
     await delay(160)
-    return Object.values(load().results).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    const query = String(q || '').trim().toLowerCase()
+    return Object.values(load().results)
+      .filter((result) => (!label || result.predicted_label === label) &&
+        (!query || String(result.original_text || '').toLowerCase().includes(query)))
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
   },
   async getResult(id) {
     await delay(120)

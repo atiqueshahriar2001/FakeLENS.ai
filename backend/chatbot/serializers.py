@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from ai_engine.registry import MODELS
 from detection.serializers import DetectionResultSerializer
 from .models import Conversation, Message
 
@@ -12,7 +13,9 @@ class MessageSerializer(serializers.ModelSerializer):
 
 class MessageCreateSerializer(serializers.Serializer):
     content = serializers.CharField(trim_whitespace=False)
-    model = serializers.CharField(required=False, allow_blank=True)
+    model = serializers.ChoiceField(
+        choices=list(MODELS) + ["auto"], required=False, allow_blank=True
+    )
 
     def validate_content(self, value):
         from detection.preprocessing import max_chars

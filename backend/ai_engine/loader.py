@@ -1,7 +1,8 @@
+import json
 import logging
 import threading
 from django.conf import settings
-from .compact_ckpt import load_classifier
+from .compact_ckpt import MANIFEST, load_classifier, read_manifest
 from .exceptions import ModelUnavailable
 from .registry import (
     ID2LABEL,
@@ -92,6 +93,44 @@ def inspect_checkpoint(model_key):
         missing.append(" or ".join(WEIGHT_CANDIDATES))
     if not names.intersection(TOKENIZER_CANDIDATES):
         missing.append("a tokenizer file (" + ", ".join(TOKENIZER_CANDIDATES) + ")")
+
+    if MANIFEST in names:
+        try:
+            manifest = read_manifest(path)
+        except ValueError as exc:
+            missing.append(str(exc))
+        else:
+            for shard in sorted(set(manifest["weight_map"].values())):
+                if not (path / shard).is_file():
+                    missing.append(shard)
+
+    for index_name in ("model.safetensors.index.json", "pytorch_model.bin.index.json"):
+        if index_name not in names:
+            continue
+        try:
+            index = json.loads((path / index_name).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            missing.append(f"{index_name} could not be read: {exc}")
+            continue
+        weight_map = index.get("weight_map") if isinstance(index, dict) else None
+        if not isinstance(weight_map, dict) or not weight_map:
+            missing.append(f"{index_name} has no valid weight_map")
+            continue
+        shards = list(weight_map.values())
+        if any(
+            not isinstance(shard, str)
+            or not shard
+            or shard in {".", ".."}
+            or ":" in shard
+            or "/" in shard
+            or "\\" in shard
+            for shard in shards
+        ):
+            missing.append(f"{index_name} has an invalid shard mapping")
+            continue
+        missing.extend(
+            shard for shard in sorted(set(shards)) if not (path / shard).is_file()
+        )
 
     return {"available": not missing, "path": str(path), "missing": missing}
 

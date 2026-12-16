@@ -12,8 +12,14 @@ export const analyze = ({ text, model, conversation, signal }) =>
         ).then((r) => r.data)
       )
 
-export const history = () =>
-  USE_MOCK ? mockDetection.history() : requestAllPages('/detection/history/')
+export const history = ({ label, q } = {}) => {
+  if (USE_MOCK) return mockDetection.history({ label, q })
+  const params = new URLSearchParams()
+  if (label) params.set('label', label)
+  if (q) params.set('q', q)
+  const query = params.toString()
+  return requestAllPages(`/detection/history/${query ? `?${query}` : ''}`)
+}
 
 export const getResult = (id) =>
   USE_MOCK ? mockDetection.getResult(id) : request(() => api.get(`/detection/results/${id}/`).then((r) => r.data))

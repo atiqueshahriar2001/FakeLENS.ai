@@ -8,8 +8,6 @@ FORMAT = "fakelens-compact-v1"
 MANIFEST = "compact.json"
 DEFAULT_SHARD_MB = 40
 GITHUB_SAFE_FILE_MB = 95
-_FULL_WEIGHTS = ("model.safetensors", "model.safetensors.index.json",
-                 "pytorch_model.bin", "pytorch_model.bin.index.json")
 
 
 def is_compact(path):
@@ -21,8 +19,42 @@ def read_manifest(path):
         man = json.loads((Path(path) / MANIFEST).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise ValueError(f"{path}: cannot read {MANIFEST}: {exc}") from exc
-    if man.get("format") != FORMAT or not man.get("weight_map") or not man.get("base_model"):
+    if (
+        not isinstance(man, dict)
+        or man.get("format") != FORMAT
+        or not isinstance(man.get("weight_map"), dict)
+        or not man["weight_map"]
+        or not isinstance(man.get("base_model"), str)
+        or not man["base_model"].strip()
+        or not isinstance(man.get("files"), dict)
+    ):
         raise ValueError(f"{path}: {MANIFEST} is not a {FORMAT} manifest")
+    shard_values = list(man["weight_map"].values())
+    valid_shards = all(
+        isinstance(name, str)
+        and name
+        and name not in {".", ".."}
+        and ":" not in name
+        and Path(name).name == name
+        and "/" not in name
+        and "\\" not in name
+        for name in shard_values
+    )
+    if (
+        not valid_shards
+        or set(shard_values) != set(man["files"])
+    ):
+        raise ValueError(f"{path}: {MANIFEST} has an invalid shard mapping")
+    for name in set(shard_values):
+        metadata = man["files"][name]
+        if (
+            not isinstance(metadata, dict)
+            or not isinstance(metadata.get("bytes"), int)
+            or metadata["bytes"] < 0
+            or not isinstance(metadata.get("sha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", metadata["sha256"])
+        ):
+            raise ValueError(f"{path}: {MANIFEST} has invalid metadata for shard {name}")
     return man
 
 
@@ -62,7 +94,34 @@ def is_loadable(path):
         except ValueError:
             return False
         return all((p / f).is_file() for f in files)
-    return any((p / n).is_file() for n in _FULL_WEIGHTS)
+    if any((p / n).is_file() for n in ("model.safetensors", "pytorch_model.bin")):
+        return True
+    for index_name in ("model.safetensors.index.json", "pytorch_model.bin.index.json"):
+        index_path = p / index_name
+        if not index_path.is_file():
+            continue
+        try:
+            index = json.loads(index_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        weight_map = index.get("weight_map") if isinstance(index, dict) else None
+        if not isinstance(weight_map, dict) or not weight_map:
+            continue
+        shards = list(weight_map.values())
+        if any(
+            not isinstance(shard, str)
+            or not shard
+            or shard in {".", ".."}
+            or ":" in shard
+            or Path(shard).name != shard
+            or "/" in shard
+            or "\\" in shard
+            for shard in shards
+        ):
+            continue
+        if all((p / shard).is_file() for shard in set(shards)):
+            return True
+    return False
 
 
 def check_files(path, manifest=None, verify_hash=True):

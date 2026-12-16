@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 BENGALI_BLOCK = re.compile(r"[ঀ-৿]")
 LETTERS = re.compile(r"[^\W\d_]", re.UNICODE)
@@ -8,6 +9,7 @@ MIXED = "Mixed"
 UNKNOWN = "Unknown"
 BANGLA_THRESHOLD = 0.60
 ENGLISH_THRESHOLD = 0.10
+LATIN_THRESHOLD = 0.60
 
 def bangla_ratio(text):
     letters = LETTERS.findall(text or "")
@@ -17,14 +19,24 @@ def bangla_ratio(text):
     return bengali_letters / len(letters)
 
 def detect_language(text):
-    if not text or not LETTERS.search(text):
+    letters = LETTERS.findall(text or "")
+    if not letters:
         return UNKNOWN
-    ratio = bangla_ratio(text)
-    if ratio >= BANGLA_THRESHOLD:
+    bengali_count = sum(1 for char in letters if BENGALI_BLOCK.fullmatch(char))
+    latin_count = sum(
+        1 for char in letters if "LATIN" in unicodedata.name(char, "")
+    )
+    bengali_ratio = bengali_count / len(letters)
+    latin_ratio = latin_count / len(letters)
+    if bengali_ratio >= BANGLA_THRESHOLD:
         return BANGLA
-    if ratio <= ENGLISH_THRESHOLD:
+    if bengali_ratio <= ENGLISH_THRESHOLD and latin_ratio >= LATIN_THRESHOLD:
         return ENGLISH
-    return MIXED
+    if bengali_count and latin_count:
+        return MIXED
+    if latin_ratio >= LATIN_THRESHOLD:
+        return ENGLISH
+    return UNKNOWN
 
 def describe(text):
     ratio = bangla_ratio(text)

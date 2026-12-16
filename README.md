@@ -145,8 +145,10 @@ flowchart TB
    instead — no request leaves the browser and no prediction is fabricated.
 3. Services use the shared Axios instance in `api.js`, which attaches
    `Authorization: Token <key>` from the stored token (`localStorage` key
-   `fakelens.token`) and normalises errors (including timeouts and 503s from
-   missing checkpoints) for display.
+   `fakelens.token`), allows up to 240 seconds for slow analysis requests (the
+   container allows 300 seconds), and normalises API errors (including 503s from
+   missing checkpoints). Pagination links stay within the configured API endpoint.
+   A 401 clears the stale token and returns the user to sign-in.
 4. Django authenticates the token (DRF `TokenAuthentication`), enforces
    `IsAuthenticated` by default, and filters every queryset by the requesting
    user, so another user's resources return `404`, not `403`.

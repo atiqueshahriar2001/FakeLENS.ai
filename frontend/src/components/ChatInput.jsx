@@ -1,5 +1,5 @@
 import { ArrowUp, Loader2, Paperclip, Square, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { MODEL_REGISTRY } from '../services/detectionService.js'
 import { useToast } from '../context/ToastContext.jsx'
 import { hasBangla } from '../utils/format.js'
@@ -9,13 +9,31 @@ const MIN_CHARS = 2
 const ACCEPT = '.txt,.md,text/plain,text/markdown'
 const MAX_FILE_BYTES = 1024 * 1024
 
+function removeFileText(value, attachment) {
+  const index = value.lastIndexOf(attachment.text)
+  if (index < 0) return null
+  const separator = attachment.separator
+  const start = separator && value.slice(0, index).endsWith(separator)
+    ? index - separator.length
+    : index
+  return value.slice(0, start) + value.slice(index + attachment.text.length)
+}
+
 export default function ChatInput({ onSend, busy = false, onStop, model, onModelChange, autoFocus = true, seed = null }) {
   const [value, setValue] = useState('')
   const [attachment, setAttachment] = useState(null)
   const [error, setError] = useState('')
+  const [loadingFile, setLoadingFile] = useState(false)
   const areaRef = useRef(null)
   const fileRef = useRef(null)
+  const valueRef = useRef('')
   const toast = useToast()
+
+  const setDraft = useCallback((next) => {
+    const updated = typeof next === 'function' ? next(valueRef.current) : next
+    valueRef.current = updated
+    setValue(updated)
+  }, [])
 
   useEffect(() => {
     const el = areaRef.current
@@ -28,7 +46,7 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
 
   useEffect(() => {
     if (!seed?.text) return
-    setValue(seed.text)
+    setDraft(seed.text)
     const el = areaRef.current
     if (el) {
       el.focus()
@@ -49,7 +67,7 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
     if (problem) { setError(problem); return }
     setError('')
     onSend(value.trim())
-    setValue('')
+    setDraft('')
     setAttachment(null)
     requestAnimationFrame(() => areaRef.current?.focus())
   }
@@ -65,17 +83,32 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
+    if (attachment) {
+      toast.info('Remove the current file before loading another one.')
+      return
+    }
     const okType = /\.(txt|md)$/i.test(file.name) || file.type.startsWith('text/')
     if (!okType) { toast.error('Only plain text (.txt) and Markdown (.md) files can be read in the browser.'); return }
     if (file.size > MAX_FILE_BYTES) { toast.error('That file is larger than 1 MB.'); return }
+    setLoadingFile(true)
     try {
       const text = await file.text()
-      setValue((v) => (v ? `${v}\n\n${text}` : text).slice(0, MAX_CHARS))
-      setAttachment({ name: file.name, size: file.size })
+      if (!text.trim()) { toast.error('That file is empty.'); return }
+      const current = valueRef.current
+      const separator = current ? '\n\n' : ''
+      const combined = `${current}${separator}${text}`
+      if (combined.length > MAX_CHARS) {
+        toast.error(`The file and current message exceed the ${MAX_CHARS.toLocaleString()} character limit.`)
+        return
+      }
+      setDraft(combined)
+      setAttachment({ name: file.name, text, separator })
       setError('')
       toast.success(`Loaded ${file.name} into the message.`)
     } catch {
       toast.error('That file could not be read.')
+    } finally {
+      setLoadingFile(false)
     }
   }
 
@@ -108,7 +141,19 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
           <div className="mb-2 flex items-center gap-2 px-1">
             <span className="fl-chip bg-navy-100 text-navy-600 dark:bg-white/10 dark:text-navy-200">
               <Paperclip size={11} /> {attachment.name}
-              <button onClick={() => setAttachment(null)} aria-label="Remove attachment" className="ml-1 opacity-60 hover:opacity-100">
+              <button
+                onClick={() => {
+                  const updated = removeFileText(valueRef.current, attachment)
+                  if (updated === null) {
+                    toast.info('The loaded file text was edited; remove it from the message manually.')
+                    return
+                  }
+                  setDraft(updated)
+                  setAttachment(null)
+                }}
+                aria-label="Remove attachment"
+                className="ml-1 opacity-60 hover:opacity-100"
+              >
                 <X size={11} />
               </button>
             </span>
@@ -124,7 +169,7 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
             rows={1}
             value={value}
             disabled={busy}
-            onChange={(e) => { setValue(e.target.value); if (error) setError('') }}
+            onChange={(e) => { setDraft(e.target.value); if (error) setError('') }}
             onKeyDown={onKeyDown}
             placeholder="Paste a news article or ask FakeLENS.ai anything..."
             aria-label="Message FakeLENS.ai"
@@ -137,8 +182,8 @@ export default function ChatInput({ onSend, busy = false, onStop, model, onModel
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              disabled={busy}
-              title="Attach a .txt or .md article"
+              disabled={busy || loadingFile || !!attachment}
+              title={attachment ? 'Remove the current file before loading another' : 'Attach a .txt or .md article'}
               aria-label="Attach a text file"
               className="fl-btn-ghost h-9 w-9 !px-0"
             >

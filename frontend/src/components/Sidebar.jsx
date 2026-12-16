@@ -123,7 +123,7 @@ export default function Sidebar({
     }
   }
 
-  if (collapsed) {
+  if (collapsed && !mobileOpen) {
     return (
       <aside className="hidden w-[60px] shrink-0 flex-col items-center gap-2 border-r py-3 fl-divider md:flex">
         <button onClick={onToggleCollapse} aria-label="Expand sidebar" className="fl-btn-ghost h-9 w-9 !px-0">

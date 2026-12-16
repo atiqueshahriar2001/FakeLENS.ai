@@ -37,6 +37,8 @@ class LanguageDetectionTests(APITestCase):
         self.assertEqual(detect_language("ঢাকা Dhaka ঢাকা Dhaka শহর city"), "Mixed")
         self.assertEqual(detect_language(""), "Unknown")
         self.assertEqual(detect_language("12345 !!! ???"), "Unknown")
+        self.assertEqual(detect_language("مرحبا بالعالم"), "Unknown")
+        self.assertEqual(detect_language("नमस्ते दुनिया"), "Unknown")
 
     def test_bangla_marks_do_not_inflate_the_bengali_letter_ratio(self):
         text = "ঢাকায় today"
@@ -241,6 +243,13 @@ class ChatPipelineTests(AuthenticatedTestCase):
 
     def test_empty_message_rejected(self):
         self.assertEqual(self.client.post(self.url, {"content": "   "}, format="json").status_code, 400)
+
+    def test_unknown_model_is_rejected_as_invalid_input(self):
+        response = self.client.post(
+            self.url, {"content": ENGLISH, "model": "not-a-model"}, format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Message.objects.count(), 0)
 
     def test_cannot_post_into_another_users_conversation(self):
         theirs = Conversation.objects.create(user=self.other)

@@ -140,7 +140,7 @@ elif _use_database_url:
         raise RuntimeError("Invalid DATABASE_URL configuration.") from exc
     if not _db_config.get("ENGINE"):
         raise RuntimeError("Invalid DATABASE_URL configuration.")
-    if env("DB_SSLMODE") and "sslmode" not in _db_config.get("OPTIONS", {}):
+    if env("DB_SSLMODE"):
         _db_config.setdefault("OPTIONS", {})["sslmode"] = _db_sslmode
     DATABASES = {"default": _db_config}
 else:
