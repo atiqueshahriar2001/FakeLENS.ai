@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import * as chatService from '../services/chatService.js'
 import * as detectionService from '../services/detectionService.js'
@@ -30,10 +30,13 @@ export default function useChat(conversationId) {
 
   const refreshConversations = useCallback(async () => {
     try {
-      setConversations(await chatService.listConversations())
+      const rows = await chatService.listConversations()
+      startTransition(() => {
+        setConversations(rows)
+        setLoadingConversations(false)
+      })
     } catch (e) {
       toast.error(e.message)
-    } finally {
       setLoadingConversations(false)
     }
   }, [toast])

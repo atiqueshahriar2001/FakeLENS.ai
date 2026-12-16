@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useOutletContext, useParams } from 'react-router-dom'
 import { ArrowDown } from 'lucide-react'
 import ChatHeader from '../components/ChatHeader.jsx'
@@ -22,13 +22,28 @@ export default function ChatPage() {
   const isEmpty = !conversationId && !messages.length
 
   const onScroll = () => {
+    if (typeof IntersectionObserver !== 'undefined') return
     const el = scrollRef.current
     if (!el) return
     setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 120)
   }
 
-  useLayoutEffect(() => {
-    if (atBottom) endRef.current?.scrollIntoView({ block: 'end' })
+  useEffect(() => {
+    const root = scrollRef.current
+    const target = endRef.current
+    if (!root || !target || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setAtBottom(entry.isIntersecting),
+      { root, rootMargin: '0px 0px 120px 0px' },
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [conversationId, isEmpty, loadingMessages])
+
+  useEffect(() => {
+    if (!atBottom) return
+    requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: 'end' }))
   }, [messages.length, sending, atBottom])
 
   useEffect(() => { setAtBottom(true) }, [conversationId])
