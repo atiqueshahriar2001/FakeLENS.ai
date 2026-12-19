@@ -62,32 +62,32 @@ export default function RegisterPage() {
       )}
 
       <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-        <Field label="Username" error={errors.username}>
+        <Field id="register-username" label="Username" error={errors.username}>
           <div className="relative">
             <User size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy-400" />
-            <input className="fl-input pl-9" value={form.username} onChange={set('username')} autoComplete="username" placeholder="yourname" aria-invalid={!!errors.username} />
+            <input id="register-username" className="fl-input pl-9" value={form.username} onChange={set('username')} autoComplete="username" placeholder="yourname" aria-invalid={!!errors.username} />
           </div>
         </Field>
 
-        <Field label="Email" error={errors.email}>
+        <Field id="register-email" label="Email" error={errors.email}>
           <div className="relative">
             <AtSign size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy-400" />
-            <input className="fl-input pl-9" type="email" value={form.email} onChange={set('email')} autoComplete="email" placeholder="you@example.com" aria-invalid={!!errors.email} />
+            <input id="register-email" className="fl-input pl-9" type="email" value={form.email} onChange={set('email')} autoComplete="email" placeholder="you@example.com" aria-invalid={!!errors.email} />
           </div>
         </Field>
 
-        <Field label="Password" error={errors.password}>
+        <Field id="register-password" label="Password" error={errors.password}>
           <div className="relative">
             <LockKeyhole size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy-400" />
-            <input className="fl-input pl-9 pr-10" type={show ? 'text' : 'password'} value={form.password} onChange={set('password')} autoComplete="new-password" placeholder="At least 8 characters" aria-invalid={!!errors.password} />
+            <input id="register-password" className="fl-input pl-9 pr-10" type={show ? 'text' : 'password'} value={form.password} onChange={set('password')} autoComplete="new-password" placeholder="At least 8 characters" aria-invalid={!!errors.password} />
             <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 fl-muted hover:text-navy-700">
               {show ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
           </div>
         </Field>
 
-        <Field label="Confirm password" error={errors.password2}>
-          <input className="fl-input" type={show ? 'text' : 'password'} value={form.password2} onChange={set('password2')} autoComplete="new-password" placeholder="Repeat your password" aria-invalid={!!errors.password2} />
+        <Field id="register-password-confirm" label="Confirm password" error={errors.password2}>
+          <input id="register-password-confirm" className="fl-input" type={show ? 'text' : 'password'} value={form.password2} onChange={set('password2')} autoComplete="new-password" placeholder="Repeat your password" aria-invalid={!!errors.password2} />
         </Field>
 
         <button type="submit" className="fl-btn-primary w-full" disabled={busy}>

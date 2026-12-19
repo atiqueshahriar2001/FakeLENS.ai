@@ -49,10 +49,10 @@ export function AuthShell({ children }) {
   )
 }
 
-export function Field({ label, error, children }) {
+export function Field({ id, label, error, children }) {
   return (
     <div>
-      <label className="fl-label">{label}</label>
+      <label htmlFor={id} className="fl-label">{label}</label>
       {children}
       {error && <p className="mt-1.5 text-[11px] text-red-600 dark:text-red-400" role="alert">{error}</p>}
     </div>
@@ -101,10 +101,11 @@ export default function LoginPage() {
       )}
 
       <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
-        <Field label="Username" error={errors.username}>
+        <Field id="login-username" label="Username" error={errors.username}>
           <div className="relative">
             <User size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy-400" />
             <input
+              id="login-username"
               className="fl-input pl-9"
               value={form.username}
               onChange={set('username')}
@@ -115,10 +116,11 @@ export default function LoginPage() {
           </div>
         </Field>
 
-        <Field label="Password" error={errors.password}>
+        <Field id="login-password" label="Password" error={errors.password}>
           <div className="relative">
             <LockKeyhole size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy-400" />
             <input
+              id="login-password"
               className="fl-input pl-9 pr-10"
               type={show ? 'text' : 'password'}
               value={form.password}

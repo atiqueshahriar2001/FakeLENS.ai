@@ -163,9 +163,10 @@ configured with `envDir: '..'`):
 | Development | `VITE_API_BASE_URL` if set (`.env.example` sets `http://127.0.0.1:8000/api`); otherwise `http://127.0.0.1:8000/api`. `vite.config.js` also defines an `/api` dev proxy to `http://127.0.0.1:8000` for relative requests. |
 | Production | `https://api.fakelens-ai.xyz/api` (Django API hosted separately from the Vercel frontend). |
 
-Cross-origin development calls are permitted by the backend's
-`CORS_ALLOWED_ORIGINS` (defaults to `http://localhost:5173` and
-`http://127.0.0.1:5173`); there is no wildcard.
+Cross-origin calls are permitted by the backend's `CORS_ALLOWED_ORIGINS`;
+`https://fakelens-ai.vercel.app` is always included for the deployed frontend.
+Development origins such as `http://localhost:5173` and
+`http://127.0.0.1:5173` must be configured explicitly; there is no wildcard.
 
 ### Authentication flow
 
@@ -685,7 +686,7 @@ behaviour, not model quality.
 | Database connection errors at startup | PostgreSQL not running or `DB_*` mismatch. Start PostgreSQL, apply `backend/scripts/create_postgres_db.sql`, and confirm credentials in the root `.env` (or set `DATABASE_URL`). |
 | `DJANGO_SECRET_KEY must be set…` error | `DJANGO_DEBUG=False` without a secret. Generate one (see [Quick Start](#1-create-the-shared-environment-file)) and set it in `.env`. |
 | Analyses time out or are very slow | CPU-bound LIME/SHAP. Lower `FAKELENS_LIME_SAMPLES` / `FAKELENS_SHAP_SAMPLES`, use `explain: false` and recompute evidence later, or move to a GPU. |
-| CORS errors in the browser console | The frontend origin is not in `CORS_ALLOWED_ORIGINS`. Add e.g. `http://localhost:5173` in the root `.env` and restart Django. |
+| CORS errors in the browser console | Add the frontend origin to `CORS_ALLOWED_ORIGINS` (the deployed Vercel origin is included by default), then restart/redeploy Django. |
 | Port already in use | Another process holds 5173 or 8000. Stop it, or run Django with `python manage.py runserver 8001` and update `VITE_API_BASE_URL` accordingly. |
 
 ## Security Notes

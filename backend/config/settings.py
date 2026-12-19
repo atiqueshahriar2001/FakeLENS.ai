@@ -218,6 +218,9 @@ REST_FRAMEWORK = {
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "")
 if not CORS_ALLOWED_ORIGINS and not _is_collectstatic:
     raise RuntimeError("CORS_ALLOWED_ORIGINS must be set in the environment or root .env.")
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(
+    CORS_ALLOWED_ORIGINS + ["https://fakelens-ai.vercel.app"]
+))
 CORS_ALLOW_CREDENTIALS = False
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
