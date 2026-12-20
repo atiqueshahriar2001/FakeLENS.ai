@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { Component, lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './context/AuthContext.jsx'
 import MainLayout from './layouts/MainLayout.jsx'
@@ -22,6 +22,45 @@ function Booting() {
       </div>
     </div>
   )
+}
+
+export class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('Unhandled FakeLENS.ai render error:', error, errorInfo.componentStack)
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <main className="grid h-full place-items-center px-6 text-center">
+          <section role="alert" className="fl-card max-w-md p-6">
+            <h1 className="text-lg font-semibold">Something went wrong</h1>
+            <p className="mt-2 text-sm fl-muted">
+              The app could not display this page. Reload to try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="fl-btn-primary mt-5"
+            >
+              Reload app
+            </button>
+          </section>
+        </main>
+      )
+    }
+
+    return this.props.children
+  }
 }
 
 function Protected({ children }) {

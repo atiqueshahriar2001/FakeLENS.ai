@@ -45,7 +45,7 @@ export default function SettingsPage() {
   const [clearing, setClearing] = useState(false)
 
   const clearLocal = () => {
-    storageRemove('fakelens.demo.db')
+    storageRemove('fakelens.demo.data')
     setClearing(false)
     toast.success('Local demo data cleared. Reload to see the change.')
   }

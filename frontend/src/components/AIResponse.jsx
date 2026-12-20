@@ -1,5 +1,6 @@
 import { Check, Copy, RotateCcw, Sparkles } from 'lucide-react'
 import { useState } from 'react'
+import { useToast } from '../context/ToastContext.jsx'
 import Logo from './Logo.jsx'
 import DetectionResultCard from './DetectionResultCard.jsx'
 import LimeExplanation from './LimeExplanation.jsx'
@@ -18,6 +19,7 @@ function Source({ source }) {
 
 export default function AIResponse({ message, onRegenerate, isLast }) {
   const [copied, setCopied] = useState(false)
+  const toast = useToast()
   const result = message.detection_result || null
   const explanation = result?.explanation || message.explanation || null
   const body = message.content || explanation?.generated_explanation || ''
@@ -28,7 +30,9 @@ export default function AIResponse({ message, onRegenerate, isLast }) {
       await navigator.clipboard.writeText(body)
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
-    } catch {  }
+    } catch {
+      toast.error('Could not copy this response.')
+    }
   }
 
   return (

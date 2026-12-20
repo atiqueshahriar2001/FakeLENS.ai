@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { Clock, Search, ShieldCheck, ShieldQuestion, ShieldX, X } from 'lucide-react'
 import ChatHeader from '../components/ChatHeader.jsx'
@@ -30,8 +30,13 @@ export default function HistoryPage() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
   const [open, setOpen] = useState(null)
+  const isDetailOpen = Boolean(open)
+  const detailRef = useRef(null)
+  const closeDetailRef = useRef(null)
+  const previouslyFocusedRef = useRef(null)
 
   const openResult = async (result) => {
+    previouslyFocusedRef.current = document.activeElement
     setOpen(result)
     try {
       const detail = await detectionService.getResult(result.id)
@@ -40,6 +45,44 @@ export default function HistoryPage() {
       toast.error(e.message)
     }
   }
+
+  useEffect(() => {
+    if (!isDetailOpen) return
+    closeDetailRef.current?.focus()
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setOpen(null)
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const focusable = detailRef.current?.querySelectorAll(
+        'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+      )
+      if (!focusable?.length) {
+        event.preventDefault()
+        detailRef.current?.focus()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && (document.activeElement === first || !detailRef.current.contains(document.activeElement))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (document.activeElement === last || !detailRef.current.contains(document.activeElement))) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      previouslyFocusedRef.current?.focus?.()
+    }
+  }, [isDetailOpen])
 
   useEffect(() => {
     let alive = true
@@ -131,14 +174,16 @@ export default function HistoryPage() {
         <div className="fixed inset-0 z-50 flex justify-end">
           <div className="absolute inset-0 animate-fade-in bg-navy-950/50 backdrop-blur-sm" onClick={() => setOpen(null)} />
           <div
+            ref={detailRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Analysis detail"
+            aria-labelledby="history-detail-title"
+            tabIndex={-1}
             className="fl-scroll relative flex h-full w-full max-w-lg flex-col overflow-y-auto border-l bg-white fl-divider dark:bg-navy-950"
           >
             <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white/90 px-5 py-3 backdrop-blur fl-divider dark:bg-navy-950/90">
-              <h2 className="text-[14px] font-semibold">Analysis detail</h2>
-              <button onClick={() => setOpen(null)} aria-label="Close" className="fl-btn-ghost h-8 w-8 !px-0"><X size={16} /></button>
+              <h2 id="history-detail-title" className="text-[14px] font-semibold">Analysis detail</h2>
+              <button ref={closeDetailRef} onClick={() => setOpen(null)} aria-label="Close" className="fl-btn-ghost h-8 w-8 !px-0"><X size={16} /></button>
             </div>
             <div className="space-y-4 p-5">
               <DetectionResultCard result={open} />

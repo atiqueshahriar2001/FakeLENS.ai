@@ -59,7 +59,8 @@ result accordingly. See [Scope and honesty guarantees](#scope-and-honesty-guaran
   filterable analysis history with a detail drawer, and account settings.
 - **Polished UX** — dark/light theme persisted in the browser, responsive
   mobile layout, loading skeletons, toasts, keyboard-accessible controls, and
-  normalised API error messages.
+  normalised API error messages. Dialogs support keyboard focus management,
+  and animations respect the browser's reduced-motion preference.
 
 ## Tech Stack
 
@@ -667,14 +668,15 @@ cd backend
 python manage.py test
 ```
 
-45 tests, runnable **without model weights** (inference is patched where a
+54 tests, runnable **without model weights** (inference is patched where a
 prediction is needed). Coverage includes language detection, the training
 input format (`title | text`), every model-selection rule, auth and token
 invalidation, per-user isolation on all endpoints, chat routing, and the
 honesty guarantees (missing checkpoint → 503 with no result and no assistant
 turn stored; generation failure → template fallback, never a different
-verdict). The suite asserts no model's accuracy — it validates application
-behaviour, not model quality.
+verdict). The deployed frontend's login CORS preflight is also covered. The
+suite asserts no model's accuracy — it validates application behaviour, not
+model quality.
 
 ## Troubleshooting
 

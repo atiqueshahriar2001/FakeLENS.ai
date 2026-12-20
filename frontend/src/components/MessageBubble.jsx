@@ -1,9 +1,11 @@
 import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
+import { useToast } from '../context/ToastContext.jsx'
 import { clockTime, hasBangla } from '../utils/format.js'
 
 export default function MessageBubble({ message }) {
   const [copied, setCopied] = useState(false)
+  const toast = useToast()
   const bangla = hasBangla(message.content)
 
   const copy = async () => {
@@ -11,7 +13,9 @@ export default function MessageBubble({ message }) {
       await navigator.clipboard.writeText(message.content)
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
-    } catch {  }
+    } catch {
+      toast.error('Could not copy this message.')
+    }
   }
 
   return (

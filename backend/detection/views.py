@@ -99,6 +99,10 @@ class AnalyticsOverviewView(APIView):
                 "model_name", "n"
             )
         )
+        averages = qs.aggregate(
+            average_confidence=Avg("confidence"),
+            average_processing_time=Avg("processing_time"),
+        )
         recent = [
             {"date": row["day"].isoformat(), "count": row["n"]}
             for row in qs.annotate(day=TruncDate("created_at"))
@@ -114,8 +118,8 @@ class AnalyticsOverviewView(APIView):
                 "fake_count": by_label.get(DetectionResult.Label.FAKE, 0),
                 "real_count": by_label.get(DetectionResult.Label.REAL, 0),
                 "unscored_count": 0,
-                "average_confidence": qs.aggregate(v=Avg("confidence"))["v"],
-                "average_processing_time": qs.aggregate(v=Avg("processing_time"))["v"],
+                "average_confidence": averages["average_confidence"],
+                "average_processing_time": averages["average_processing_time"],
                 "by_language": by_language,
                 "by_model": by_model,
                 "recent": list(reversed(recent)),

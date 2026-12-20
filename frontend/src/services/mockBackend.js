@@ -1,6 +1,6 @@
 import { storageGet, storageRemove, storageSet } from '../utils/storage.js'
 
-const DB_KEY = 'fakelens.demo.db'
+const DB_KEY = 'fakelens.demo.data'
 const MOCK_USER_KEY = 'fakelens.demo.user'
 const delay = (ms) => new Promise((r) => setTimeout(r, ms))
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -12,17 +12,28 @@ function saveMockUser(user) {
 }
 
 function load() {
+  const saved = storageGet(DB_KEY)
+  if (saved === null) return emptyDb()
+
+  let db
   try {
-    const db = JSON.parse(storageGet(DB_KEY) || 'null')
-    if (
-      !db || !Array.isArray(db.conversations) ||
-      !db.messages || typeof db.messages !== 'object' || Array.isArray(db.messages) ||
-      !db.results || typeof db.results !== 'object' || Array.isArray(db.results)
-    ) return emptyDb()
-    return db
+    db = JSON.parse(saved)
   } catch {
-    return emptyDb()
+    throw new Error(
+      'Saved demo data is unreadable and has not been overwritten. Clear local demo data in Settings to reset it.'
+    )
   }
+
+  if (
+    !db || !Array.isArray(db.conversations) ||
+    !db.messages || typeof db.messages !== 'object' || Array.isArray(db.messages) ||
+    !db.results || typeof db.results !== 'object' || Array.isArray(db.results)
+  ) {
+    throw new Error(
+      'Saved demo data has an invalid format and has not been overwritten. Clear local demo data in Settings to reset it.'
+    )
+  }
+  return db
 }
 function save(db) {
   storageSet(DB_KEY, JSON.stringify(db))

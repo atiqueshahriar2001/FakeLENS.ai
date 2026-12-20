@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
 
 const ToastContext = createContext(null)
@@ -13,14 +13,31 @@ const TONES = {
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
+  const timers = useRef(new Map())
+  const nextId = useRef(0)
 
-  const dismiss = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), [])
+  const dismiss = useCallback((id) => {
+    clearTimeout(timers.current.get(id))
+    timers.current.delete(id)
+    setToasts((t) => t.filter((x) => x.id !== id))
+  }, [])
+
+  useEffect(() => () => {
+    for (const timer of timers.current.values()) clearTimeout(timer)
+    timers.current.clear()
+  }, [])
 
   const push = useCallback(
     (message, type = 'info', ms = 4200) => {
-      const id = Math.random().toString(36).slice(2)
+      const id = ++nextId.current
       setToasts((t) => [...t, { id, message, type }])
-      if (ms) setTimeout(() => dismiss(id), ms)
+      if (ms) {
+        const timer = setTimeout(() => {
+          timers.current.delete(id)
+          setToasts((t) => t.filter((x) => x.id !== id))
+        }, ms)
+        timers.current.set(id, timer)
+      }
       return id
     },
     [dismiss]

@@ -296,6 +296,8 @@ class HistoryAndAnalyticsTests(AuthenticatedTestCase):
         self.assertEqual(data["real_count"], 1)
         self.assertEqual(data["by_language"], {"English": 1, "Bangla": 1})
         self.assertIn("banglabert", data["by_model"])
+        self.assertAlmostEqual(float(data["average_confidence"]), 0.9)
+        self.assertAlmostEqual(float(data["average_processing_time"]), 0.1)
 
     def test_explanation_endpoint_reports_absence_honestly(self):
         result = self._result(self.user)

@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import * as authService from '../services/authService.js'
+import { useToast } from './ToastContext.jsx'
 
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [booting, setBooting] = useState(true)
+  const toast = useToast()
 
   useEffect(() => {
     let alive = true
@@ -19,7 +21,10 @@ export function AuthProvider({ children }) {
           if (alive) setUser(profile)
         }
       } catch (error) {
-        if (error.status === 401 && authService.getToken() === bootToken) authService.clearToken()
+        if (error?.status === 401 && authService.getToken() === bootToken) authService.clearToken()
+        else if (bootToken) {
+          toast.warning('Could not verify your saved session. Check your connection and reload to try again.')
+        }
       } finally {
         if (alive) setBooting(false)
       }
@@ -28,7 +33,7 @@ export function AuthProvider({ children }) {
       alive = false
       window.removeEventListener('fakelens:unauthorized', handleUnauthorized)
     }
-  }, [])
+  }, [toast])
 
   const login = useCallback(async (credentials) => {
     const { user: u } = await authService.login(credentials)
@@ -45,11 +50,16 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     try {
       await authService.logout()
-    } catch {
+    } catch (error) {
+      if (error?.status !== 401) {
+        toast.warning(
+          'Signed out on this device, but the server could not revoke your token. Reconnect and sign in again to retry sign-out.'
+        )
+      }
     } finally {
       setUser(null)
     }
-  }, [])
+  }, [toast])
 
   const value = useMemo(
     () => ({ user, setUser, booting, login, register, logout, isAuthenticated: !!user }),
